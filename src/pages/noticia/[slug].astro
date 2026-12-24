@@ -119,44 +119,50 @@ const breadcrumbs = [
   }}
   breadcrumbs={breadcrumbs}
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8">
     
     <!-- Breadcrumb visual de navegação -->
-    <nav aria-label="Breadcrumb" class="mb-6 text-xs text-neutral-500 flex items-center gap-2 flex-wrap">
-      <a href="/" class="hover:text-[#dd3333] transition-colors">Início</a>
-      <span class="text-neutral-300">/</span>
-      <a href={`/categoria/${catStyle.slug}`} class="hover:text-[#dd3333] transition-colors font-medium">
+    <nav aria-label="Breadcrumb" class="mb-3 sm:mb-6 text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 sm:gap-2 flex-wrap px-1 sm:px-0">
+      <a href="/" class="hover:text-[#0077B6] sm:hover:text-[#dd3333] transition-colors">Início</a>
+      <span class="text-slate-300">/</span>
+      <a href={`/categoria/${catStyle.slug}`} class="hover:text-[#0077B6] sm:hover:text-[#dd3333] transition-colors font-medium">
         {catStyle.name}
       </a>
-      <span class="text-neutral-300">/</span>
-      <span class="text-neutral-800 truncate max-w-xs sm:max-w-md">
+      <span class="text-slate-300">/</span>
+      <span class="text-slate-800 truncate max-w-[200px] sm:max-w-md">
         {safeTitulo}
       </span>
     </nav>
 
     <!-- Layout Grid com Artigo e Sidebar -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
       
       <!-- Corpo Principal do Artigo (8 colunas) -->
-      <article class="lg:col-span-8 bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-xs">
+      <article class="lg:col-span-8 bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl p-5 sm:p-8 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs">
         
         <!-- Cabeçalho do Artigo -->
-        <header class="mb-8">
-          <div class="mb-3">
+        <header class="mb-6 sm:mb-8">
+          <div class="mb-2.5 sm:mb-3">
             <a
               href={`/categoria/${catStyle.slug}`}
-              class={`inline-block ${catStyle.bg} ${catStyle.hoverBg} text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs transition-colors`}
+              class={`sm:hidden inline-block text-[12px] font-bold ${catStyle.text} transition-colors`}
+            >
+              {catStyle.name}
+            </a>
+            <a
+              href={`/categoria/${catStyle.slug}`}
+              class={`hidden sm:inline-block ${catStyle.bg} ${catStyle.hoverBg} text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs transition-colors`}
             >
               {catStyle.name}
             </a>
           </div>
 
-          <h1 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase italic text-neutral-950 leading-[1.2] mb-4">
+          <h1 class="text-[24px] sm:text-3xl md:text-4xl font-bold sm:font-black tracking-tight sm:uppercase sm:italic text-slate-950 leading-[1.22] sm:leading-[1.2] mb-3 sm:mb-4" style="text-wrap: balance;">
             {safeTitulo}
           </h1>
 
           {safeResumo && (
-            <p class="text-base sm:text-lg text-neutral-600 leading-relaxed font-sans font-normal mb-6">
+            <p class="text-[15px] sm:text-lg text-slate-600 leading-relaxed font-sans font-normal mb-5 sm:mb-6">
               {safeResumo}
             </p>
           )}
@@ -220,24 +226,24 @@ const breadcrumbs = [
       <aside class="lg:col-span-4 space-y-6" aria-label="Publicidade e Notícias Relacionadas">
         
         <!-- Banner de Sidebar Bento -->
-        <div class="sticky top-6 space-y-6">
-          <div class="bg-white border border-neutral-200 rounded-2xl p-4 shadow-xs flex flex-col items-center justify-center">
+        <div class="sticky top-6 space-y-5 sm:space-y-6">
+          <div class="bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs flex flex-col items-center justify-center">
             <AdBanner slotType="sidebar" customClass="!my-0" />
           </div>
 
           <!-- Bloco de Notícias Relacionadas -->
           {recomendadas.length > 0 && (
-            <div class="bg-white border border-neutral-200 rounded-2xl p-5 shadow-xs">
-              <div class="flex items-center justify-between pb-3 mb-3 border-b border-neutral-200">
-                <h3 class="text-sm font-bold text-neutral-900 uppercase tracking-tight flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-[#dd3333] inline-block"></span>
+            <div class="bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl py-4 sm:p-5 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs overflow-hidden">
+              <div class="flex items-center justify-between px-4 sm:px-0 pb-3 mb-1 sm:mb-3 border-b border-slate-100 sm:border-neutral-200">
+                <h3 class="text-[16px] sm:text-sm font-bold text-slate-900 sm:uppercase tracking-tight flex items-center gap-2">
+                  <span class="w-1.5 h-4 sm:w-2 sm:h-2 rounded-full bg-[#0077B6] sm:bg-[#dd3333] inline-block"></span>
                   Leia Também
                 </h3>
-                <span class="text-[10px] font-bold text-[#dd3333] uppercase">
+                <span class="text-[11px] sm:text-[10px] font-bold text-[#0077B6] sm:text-[#dd3333] uppercase">
                   Recomendadas
                 </span>
               </div>
-              <div class="divide-y divide-neutral-100">
+              <div class="divide-y divide-slate-100">
                 {recomendadas.map((rec) => (
                   <NewsCard noticia={rec} variant="compact" />
                 ))}

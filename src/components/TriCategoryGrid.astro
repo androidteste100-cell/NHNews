@@ -104,7 +104,7 @@ function smartChapeu(item: { titulo?: string; resumo?: string }, defaultChapeu: 
 // Consolidação de dados com fallback para garantir 3 matérias por coluna
 function buildColumnItems(
   provided: NoticiaListItem[],
-  fallback: typeof FALLBACK_POLICIA,
+  fallback: typeof FALLBACK_ECONOMIA,
   defaultChapeus: string[]
 ) {
   const items: Array<{
@@ -183,18 +183,18 @@ const columns = [
 ---
 
 <section 
-  class={`my-8 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-7 shadow-xs ${customClass}`}
+  class={`my-6 sm:my-8 bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl p-4 sm:p-7 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs ${customClass}`}
   aria-label="Guia Especial: Economia, Esporte e Brasil"
 >
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-    {columns.map((col) => {
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-6 lg:gap-8 items-stretch divide-y divide-slate-100 md:divide-y-0">
+    {columns.map((col, colIdx) => {
       const destaque = col.items[0];
       const secundarios = col.items.slice(1);
 
       return (
-        <div class="flex flex-col h-full">
+        <div class={`flex flex-col h-full ${colIdx > 0 ? 'pt-6 md:pt-0' : ''}`}>
           {/* Cabeçalho da Coluna com o marcador » no estilo exato da imagem */}
-          <div class="border-b-2 border-neutral-200 pb-2 mb-4 h-10 flex items-center">
+          <div class="border-b border-slate-100 md:border-b-2 md:border-neutral-200 pb-2 mb-4 h-10 flex items-center justify-between">
             <a 
               href={col.href} 
               class={`inline-flex items-center gap-1.5 ${col.corText} ${col.corTextHover} transition-colors group`}
@@ -205,19 +205,23 @@ const columns = [
                 {col.nome}
               </h3>
             </a>
+            <a href={col.href} class="md:hidden text-[12px] font-semibold text-[#0077B6]">
+              Ver mais ›
+            </a>
           </div>
 
           {/* Card Principal de Destaque da Coluna */}
           {destaque && (
-            <article class="group mb-5 flex flex-col">
+            <article class="group mb-4 sm:mb-5 flex flex-col">
               <a 
                 href={`/noticia/${destaque.slug}`} 
-                class="block relative aspect-[16/10] overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200 focus:outline-none shrink-0"
+                class="block relative aspect-[16/10] overflow-hidden rounded-[20px] sm:rounded-xl bg-slate-100 sm:border sm:border-neutral-200 focus:outline-none shrink-0"
                 aria-label={`Ler notícia: ${destaque.titulo}`}
               >
                 <img 
                   src={destaque.imagem} 
-                  alt={destaque.titulo} 
+                  alt={destaque.titulo}
+                  referrerpolicy="no-referrer"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                   loading="lazy"
                   width="500"
@@ -227,10 +231,10 @@ const columns = [
               </a>
 
               <div class="mt-2.5 flex flex-col">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-800 block mb-1">
+                <span class="text-[11px] font-bold sm:font-extrabold uppercase tracking-wider text-slate-500 sm:text-neutral-800 block mb-1">
                   {destaque.chapeu || 'DESTAQUE'}
                 </span>
-                <h4 class="text-base sm:text-[17px] font-bold leading-snug">
+                <h4 class="text-[16px] sm:text-[17px] font-bold leading-snug">
                   <a 
                     href={`/noticia/${destaque.slug}`} 
                     class={`${col.corText} ${col.corTextHover} hover:underline transition-colors block line-clamp-3`}
@@ -242,18 +246,19 @@ const columns = [
             </article>
           )}
 
-          {/* Lista de Notícias Secundárias Horizontais */}
-          <div class="flex-1 flex flex-col justify-start space-y-4 pt-3.5 border-t border-neutral-100">
+          {/* Lista de Notícias Secundárias Horizontais (Miniatura à direita no Mobile / esquerda no Desktop) */}
+          <div class="flex-1 flex flex-col justify-start divide-y divide-slate-100 md:divide-y-0 md:space-y-4 pt-1 md:pt-3.5 md:border-t md:border-neutral-100">
             {secundarios.map((item) => (
-              <article class="group flex items-start gap-3">
+              <article class="group flex flex-row-reverse md:flex-row items-start gap-3 py-3 md:py-0">
                 <a 
                   href={`/noticia/${item.slug}`} 
-                  class="shrink-0 w-24 sm:w-26 aspect-[4/3] overflow-hidden rounded-lg bg-neutral-100 border border-neutral-200 focus:outline-none block relative self-start"
+                  class="shrink-0 w-[84px] h-[84px] md:w-26 md:h-auto md:aspect-[4/3] overflow-hidden rounded-[16px] md:rounded-lg bg-slate-100 md:border md:border-neutral-200 focus:outline-none block relative self-start"
                   aria-label={`Ler notícia: ${item.titulo}`}
                 >
                   <img 
                     src={item.imagem} 
-                    alt={item.titulo} 
+                    alt={item.titulo}
+                    referrerpolicy="no-referrer"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                     width="120"
@@ -263,10 +268,10 @@ const columns = [
                 </a>
 
                 <div class="min-w-0 flex-1 flex flex-col justify-start">
-                  <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-neutral-600 block mb-0.5">
+                  <span class="text-[10px] sm:text-[11px] font-bold sm:font-extrabold uppercase tracking-wide text-slate-500 sm:text-neutral-600 block mb-0.5">
                     {item.chapeu || 'NOTÍCIA'}
                   </span>
-                  <h5 class="text-xs sm:text-[13px] font-bold leading-snug">
+                  <h5 class="text-[14px] md:text-[13px] font-bold leading-snug">
                     <a 
                       href={`/noticia/${item.slug}`} 
                       class={`${col.corText} ${col.corTextHover} hover:underline transition-colors block line-clamp-3`}
@@ -281,7 +286,7 @@ const columns = [
           </div>
 
           {/* Link para ver todas da editoria */}
-          <div class="mt-auto pt-3.5 border-t border-neutral-100 text-right">
+          <div class="hidden md:block mt-auto pt-3.5 border-t border-neutral-100 text-right">
             <a 
               href={col.href} 
               class={`text-[11px] font-bold uppercase tracking-wider ${col.corText} ${col.corTextHover} hover:underline inline-flex items-center gap-1`}

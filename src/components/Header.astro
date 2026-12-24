@@ -33,9 +33,9 @@ const isCurrent = (href: string) => {
 };
 ---
 
-<header class="w-full bg-white border-b border-neutral-200 shadow-xs">
-  {/* Topbar Informativa com data e links */}
-  <div class="border-b border-[#005F92] text-[11px] text-blue-100 py-1.5 px-4 sm:px-8 bg-[#023E8A]">
+<header class="w-full bg-white">
+  {/* Topbar Informativa com data e links (Desktop) */}
+  <div class="hidden sm:block border-b border-[#005F92] text-[11px] text-blue-100 py-1.5 px-4 sm:px-8 bg-[#023E8A]">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
       <div class="flex items-center gap-2 capitalize font-medium">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -56,11 +56,11 @@ const isCurrent = (href: string) => {
   </div>
 
   {/* Barra Principal da Marca (Fundo Branco Limpo - Preserva 100% as Cores Oficiais do Logo) */}
-  <div class="w-full bg-white text-slate-900 shadow-2xs border-b border-neutral-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <a href="/" class="group flex items-center gap-3 transition-transform hover:scale-[1.01]" title="HNEWS ALAGOAS — Início">
-          <Logo variant="stacked" theme="original" height={84} class="shrink-0" />
+  <div class="w-full bg-white text-slate-900 border-b border-slate-100 sm:border-neutral-200 sm:shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <a href="/" class="group flex items-center gap-3 transition-transform hover:scale-[1.01] shrink-0" title="HNEWS ALAGOAS — Início">
+          <Logo variant="stacked" theme="original" height={84} class="shrink-0 max-h-[52px] sm:max-h-[84px]" />
         </a>
         <div class="hidden sm:flex flex-col justify-center pl-3.5 border-l-2 border-neutral-200 py-1">
           <span class="text-[11px] font-bold text-slate-600 uppercase tracking-widest leading-tight">
@@ -73,14 +73,18 @@ const isCurrent = (href: string) => {
       </div>
 
       {/* Ações e Status */}
-      <div class="flex items-center gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <a 
           href="/admin" 
-          class="text-xs font-mono font-bold bg-[#BA2327] hover:bg-[#9B1C20] text-white border border-transparent px-4 py-2 rounded-full transition-all flex items-center gap-2 shadow-xs"
+          class="text-[11px] sm:text-xs font-semibold sm:font-mono sm:font-bold bg-[#BA2327] hover:bg-[#9B1C20] text-white border border-transparent px-3.5 sm:px-4 py-2 rounded-full transition-all flex items-center gap-1.5 sm:gap-2 shadow-xs whitespace-nowrap min-h-[38px] sm:min-h-0"
           title="Acessar Painel de Redação e Gerenciamento"
         >
-          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-          <span>PAINEL ADMIN</span>
+          <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          <svg class="w-3.5 h-3.5 sm:hidden shrink-0" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+          <span class="sm:hidden">Admin</span>
+          <span class="hidden sm:inline">PAINEL ADMIN</span>
         </a>
 
         <div class="hidden sm:flex text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-full tracking-tight items-center gap-2 shadow-2xs">
@@ -92,10 +96,10 @@ const isCurrent = (href: string) => {
   </div>
 
   {/* =========================================================================
-      BARRA DE MENU SUPERIOR (CINZA-GELO / OFF-WHITE #F1F5F9 / #E2E8F0)
+      BARRA DE MENU SUPERIOR E CATEGORIAS (AZUL INSTITUCIONAL #0077B6)
   ========================================================================= */}
-  <div class="sticky top-0 z-40 bg-[#F1F5F9] text-slate-800 border-b border-[#E2E8F0] shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4">
+  <div class="sticky top-0 z-40 bg-[#0077B6] text-white border-b border-[#005F92] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-4">
       
       {/* Menu Superior Desktop */}
       <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 overflow-x-auto scrollbar-none py-0.5" aria-label="Menu Superior de Categorias">
@@ -106,8 +110,8 @@ const isCurrent = (href: string) => {
               href={cat.href}
               class={`px-3 xl:px-3.5 py-1.5 rounded-full text-[11px] xl:text-xs font-bold uppercase tracking-wider shrink-0 transition-all duration-150 ${
                 active
-                  ? 'bg-[#0077B6] text-white shadow-xs'
-                  : 'text-slate-700 hover:text-[#0077B6] hover:bg-white font-bold'
+                  ? 'bg-white text-[#0077B6] shadow-xs font-black'
+                  : 'text-white/95 hover:text-white hover:bg-white/20 font-bold'
               }`}
             >
               {cat.name}
@@ -118,29 +122,29 @@ const isCurrent = (href: string) => {
 
       {/* Tags Rápidas em Destaque no Menu Superior */}
       <div class="hidden xl:flex items-center gap-2 text-xs font-medium">
-        <span class="text-[10px] font-mono font-bold text-slate-500 uppercase">Tópicos:</span>
+        <span class="text-[10px] font-mono font-bold text-blue-200 uppercase">Tópicos:</span>
         {trendingTags.map((tag) => (
           <a
             href={tag.href}
-            class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-200/80 text-slate-700 hover:text-[#0077B6] border border-[#E2E8F0] text-[11px] font-semibold transition-all shadow-2xs"
+            class="px-2.5 py-1 rounded-full bg-[#023E8A]/70 hover:bg-white text-blue-100 hover:text-[#0077B6] border border-blue-400/30 text-[11px] font-semibold transition-all shadow-2xs"
           >
             #{tag.name}
           </a>
         ))}
       </div>
 
-      {/* Menu Mobile Horizontal Scrollable */}
-      <div class="lg:hidden w-full overflow-x-auto scrollbar-none py-0.5">
-        <nav class="flex items-center gap-2 whitespace-nowrap" aria-label="Menu Superior Mobile">
+      {/* Menu Mobile Horizontal Scrollable (Abas estilo Samsung News / One UI em Azul Institucional) */}
+      <div class="lg:hidden w-full overflow-x-auto scrollbar-none py-0.5 -mx-1 px-1">
+        <nav class="flex items-center gap-1.5 whitespace-nowrap" aria-label="Menu Superior Mobile">
           {navCategories.map((cat) => {
             const active = isCurrent(cat.href);
             return (
               <a
                 href={cat.href}
-                class={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all ${
+                class={`px-3.5 py-1.5 rounded-full text-[12px] tracking-tight shrink-0 transition-all duration-150 active:scale-[0.97] ${
                   active
-                    ? 'bg-[#0077B6] text-white shadow-xs'
-                    : 'text-slate-700 hover:text-[#0077B6] hover:bg-white'
+                    ? 'bg-white text-[#0077B6] shadow-xs font-bold'
+                    : 'text-white/90 hover:text-white hover:bg-white/15 font-semibold'
                 }`}
               >
                 {cat.name}
@@ -154,8 +158,8 @@ const isCurrent = (href: string) => {
   </div>
 
   {/* Banner Publicitário Dedicado abaixo do cabeçalho e menu (min-h-[90px] para mitigar CLS) */}
-  <div class="w-full bg-white border-b border-neutral-100 flex items-center justify-center min-h-[90px] px-4 py-2">
-    <div class="w-full max-w-[728px]">
+  <div class="w-full bg-[#F2F4F7] sm:bg-white sm:border-b sm:border-neutral-100 flex items-center justify-center min-h-[90px] px-4 pt-3 pb-1 sm:py-2">
+    <div class="w-full max-w-[728px] bg-white rounded-[20px] sm:rounded-none p-1.5 sm:p-0 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:shadow-none">
       <AdBanner slotType="header" customClass="!my-0" />
     </div>
   </div>

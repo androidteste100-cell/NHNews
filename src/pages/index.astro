@@ -135,83 +135,48 @@ const secoesTematicas = [
   title="Portal de Notícias — Informação e Cobertura em Tempo Real"
   description="Portal de notícias com cobertura jornalística completa: Polícia, Maceió, Interior, Política, Economia, Esporte, Mundo, Cultura, Lazer & Variedades."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-5">
     
     {/* =========================================================================
-        1. BARRA DE PLANTÃO / DESTAQUE EM TEMPO REAL (Completo e Grande no Celular)
-        No celular: Card completo com foto 16:9 grande, título, resumo e badges.
+        1. BARRA DE PLANTÃO / DESTAQUE PRINCIPAL
+        No celular: Card pôster cinematográfico estilo Samsung News (One UI).
         No desktop: Barra horizontal elegante com foto e status em tempo real.
     ========================================================================= */}
-    <div id="plantao" class="mb-6 bg-white border border-neutral-200 rounded-2xl p-4 sm:py-3 sm:px-5 shadow-xs transition-all hover:border-neutral-300">
+    <div id="plantao" class="mb-5 sm:mb-6">
       
-      {/* VERSÃO MOBILE: Card Grande e Completo com Foto 16:9 */}
-      <div class="sm:hidden space-y-3">
-        {/* Cabeçalho do Plantão Mobile com Badges */}
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 bg-[#dd3333] text-white text-xs font-black uppercase px-3 py-1 rounded-full shadow-xs tracking-wider">
-              <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-              PLANTÃO 24H
-            </span>
-            <span class={`text-[11px] font-bold uppercase ${plantaoStyle.bg} text-white px-2.5 py-1 rounded-full shadow-xs tracking-wider`}>
-              {plantaoStyle.name}
-            </span>
-          </div>
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>AO VIVO</span>
-          </div>
-        </div>
-
-        {/* Imagem Grande 16:9 da Notícia de Plantão */}
-        <a 
-          href={`/noticia/${plantaoSlug}`} 
-          class="block relative w-full aspect-[16/9] overflow-hidden rounded-xl bg-neutral-100 border border-neutral-200 group focus:outline-none" 
-          aria-label={`Ler matéria completa: ${plantaoTitulo}`}
-        >
-          <img 
-            src={plantaoImagem} 
-            alt={plantaoTitulo} 
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            width="600"
-            height="338"
-            loading="eager"
-            decoding="sync"
-          />
-          <div class="absolute top-2.5 left-2.5 bg-black/75 text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-md backdrop-blur-xs">
-            ÚLTIMA HORA
-          </div>
-        </a>
-
-        {/* Título Grande e Resumo Completo no Mobile */}
-        <div>
-          <h2 class="text-base font-bold text-neutral-900 leading-snug group-hover:text-[#dd3333] transition-colors">
-            <a href={`/noticia/${plantaoSlug}`} class="hover:text-[#dd3333] transition-colors focus:outline-none">
-              {plantaoTitulo}
-            </a>
-          </h2>
-          {plantaoResumo && (
-            <p class="text-xs text-neutral-600 leading-relaxed mt-2 line-clamp-3">
-              {plantaoResumo}
-            </p>
-          )}
-        </div>
-
-        {/* Rodapé de Ação do Mobile */}
-        <div class="pt-2.5 border-t border-neutral-100 flex items-center justify-between text-xs">
-          <span class="text-[11px] text-neutral-500 font-medium">Cobertura contínua em tempo real</span>
-          <a 
-            href={`/noticia/${plantaoSlug}`}
-            class="font-bold text-[#dd3333] hover:underline flex items-center gap-1 shrink-0"
-          >
-            <span>Ler notícia completa</span>
-            <span>→</span>
-          </a>
-        </div>
+      {/* VERSÃO MOBILE: Pôster limpo estilo Samsung News */}
+      <div class="sm:hidden">
+        {manchetePrincipal ? (
+          <NewsCard noticia={manchetePrincipal} variant="featured" priority={true} />
+        ) : (
+          <article class="relative w-full min-h-[300px] rounded-[28px] overflow-hidden bg-neutral-900 shadow-sm flex flex-col justify-end">
+            <img
+              src={plantaoImagem}
+              alt={plantaoTitulo}
+              referrerpolicy="no-referrer"
+              class="absolute inset-0 w-full h-full object-cover"
+              width="600"
+              height="400"
+              loading="eager"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+            <div class="relative z-10 p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 bg-[#dd3333] text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
+                  PLANTÃO
+                </span>
+                <span class="text-[11px] font-semibold text-white/90">{plantaoStyle.name}</span>
+              </div>
+              <h2 class="text-[20px] font-bold text-white leading-snug">
+                <a href={`/noticia/${plantaoSlug}`}>{plantaoTitulo}</a>
+              </h2>
+            </div>
+          </article>
+        )}
       </div>
 
       {/* VERSÃO DESKTOP / TABLET (>= sm): Barra Horizontal Elegante */}
-      <div class="hidden sm:flex sm:items-center justify-between gap-4">
+      <div class="hidden sm:flex sm:items-center justify-between gap-4 bg-white border border-neutral-200 rounded-2xl py-3 px-5 shadow-xs transition-all hover:border-neutral-300">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <span class="inline-flex items-center gap-1.5 bg-[#dd3333] text-white text-[11px] font-black uppercase px-3 py-1 rounded-full shadow-xs tracking-wider shrink-0">
             <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
@@ -221,7 +186,8 @@ const secoesTematicas = [
           <a href={`/noticia/${plantaoSlug}`} class="shrink-0 group block" aria-label={`Ler notícia: ${plantaoTitulo}`}>
             <img 
               src={plantaoImagem} 
-              alt={plantaoTitulo} 
+              alt={plantaoTitulo}
+              referrerpolicy="no-referrer"
               class="w-12 h-12 rounded-xl object-cover border border-neutral-200 group-hover:scale-105 transition-transform"
               width="48"
               height="48"
@@ -260,9 +226,9 @@ const secoesTematicas = [
     </div>
 
     {/* =========================================================================
-        BARRA DAS 9 CATEGORIAS OFICIAIS COM ÍCONES COLORIDOS
+        BARRA DAS 9 CATEGORIAS OFICIAIS (Desktop — no mobile já está na barra azul fixa)
     ========================================================================= */}
-    <nav class="mb-6 overflow-x-auto pb-1 scrollbar-none" aria-label="Editorias Oficiais do Portal">
+    <nav class="hidden sm:block mb-6 overflow-x-auto pb-1 scrollbar-none" aria-label="Editorias Oficiais do Portal">
       <div class="flex items-center gap-2 min-w-max">
         <span class="text-[10px] font-mono font-bold uppercase text-neutral-400 mr-1 hidden sm:inline-block">Editorias:</span>
         {OFFICIAL_CATEGORIES.map((cat) => (
@@ -283,7 +249,7 @@ const secoesTematicas = [
             2. HERO SECTION ESTILO CLICK PETRÓLEO E GÁS
             Layout Bento com Grande Destaque à Esquerda (58%) + Grade 2x2 Lateral (42%)
         ========================================================================= */}
-        <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_1fr] gap-4 sm:gap-5 mb-8" aria-labelledby="heading-hero-cpg">
+        <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_1fr] gap-4 sm:gap-5 mb-6 sm:mb-8" aria-labelledby="heading-hero-cpg">
           <h1 id="heading-hero-cpg" class="sr-only">Destaques Principais do Portal de Notícias</h1>
           
           {/* Card 1: Manchete Principal de Alto Impacto com Overlay (No Desktop; no Mobile o Plantão acima já exibe em destaque completo) */}
@@ -291,9 +257,9 @@ const secoesTematicas = [
             <NewsCard noticia={manchetePrincipal} variant="featured" priority={true} class="h-full" />
           </div>
 
-          {/* Coluna Direita: Grade 2x2 de Notícias de Apoio */}
+          {/* Coluna Direita: Lista agrupada One UI no Mobile / Grade 2x2 no Desktop */}
           {destaquesLaterais.length > 0 && (
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div class="bg-white rounded-[28px] shadow-[0_1px_4px_rgba(15,23,42,0.05)] overflow-hidden divide-y divide-slate-100 sm:bg-transparent sm:rounded-none sm:shadow-none sm:overflow-visible sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-4">
               {destaquesLaterais.map((item) => (
                 <NewsCard noticia={item} variant="lateral" class="h-full" />
               ))}
@@ -304,44 +270,50 @@ const secoesTematicas = [
         {/* =========================================================================
             3. BANNER PUBLICITÁRIO HORIZONTAL CENTRAL (Entre seções — min-h-[90px])
         ========================================================================= */}
-        <section class="my-8 flex justify-center" aria-label="Espaço Publicitário Central">
-          <div class="w-full max-w-[728px] bg-white border border-neutral-200 rounded-2xl p-2 shadow-xs">
+        <section class="my-6 sm:my-8 flex justify-center" aria-label="Espaço Publicitário Central">
+          <div class="w-full max-w-[728px] bg-white sm:border sm:border-neutral-200 rounded-[24px] sm:rounded-2xl p-2 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs">
             <AdBanner slotType="header" customClass="!my-0" />
           </div>
         </section>
 
         {/* =========================================================================
-            4. SEÇÕES TEMÁTICAS COM BARRA DE CATEGORIA ESTILO CPG
-            Maceió, Política e Interior
+            4. SEÇÕES TEMÁTICAS (Ritmo One UI 1 destaque + 2 horizontais no Mobile)
         ========================================================================= */}
         {secoesTematicas.map((secao, idx) => {
           const secaoStyle = getCategoryStyle(secao.categoria);
           return secao.noticias.length > 0 && (
-            <section class="mb-10" aria-label={`Seção ${secao.titulo}`}>
-              <div class="flex items-center justify-between border-b-2 border-neutral-200 pb-3 mb-6">
-                <h2 class="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight flex items-center gap-2.5">
-                  <span class={`w-2.5 h-6 ${secaoStyle.indicator} rounded-full inline-block`}></span>
+            <section class="mb-7 sm:mb-10" aria-label={`Seção ${secao.titulo}`}>
+              <div class="flex items-center justify-between px-1 sm:px-0 sm:border-b-2 sm:border-neutral-200 pb-2.5 sm:pb-3 mb-2.5 sm:mb-6">
+                <h2 class="text-[19px] sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2 sm:gap-2.5">
+                  <span class={`w-1.5 h-5 sm:w-2.5 sm:h-6 ${secaoStyle.indicator} rounded-full inline-block shrink-0`}></span>
                   {secao.titulo}
                 </h2>
                 <a 
                   href={secao.href} 
-                  class={`flex items-center gap-1.5 text-xs sm:text-sm font-bold text-neutral-700 ${secaoStyle.hoverText} transition-colors group`}
+                  class={`flex items-center gap-1 text-[13px] sm:text-sm font-semibold sm:font-bold text-[#0077B6] sm:text-neutral-700 ${secaoStyle.hoverText} transition-colors group whitespace-nowrap shrink-0`}
                 >
-                  Mais artigos <span class="group-hover:translate-x-1 transition-transform">→</span>
+                  <span class="sm:hidden">Ver mais</span>
+                  <span class="hidden sm:inline">Mais artigos</span>
+                  <span class="group-hover:translate-x-1 transition-transform">›</span>
                 </a>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {secao.noticias.map((item) => (
-                  <NewsCard noticia={item} variant="standard" class="h-full" />
+              <div class="bg-white rounded-[28px] shadow-[0_1px_4px_rgba(15,23,42,0.05)] overflow-hidden divide-y divide-slate-100 md:bg-transparent md:rounded-none md:shadow-none md:overflow-visible md:divide-y-0 md:grid md:grid-cols-3 md:gap-5">
+                {secao.noticias.map((item, itemIdx) => (
+                  <NewsCard
+                    noticia={item}
+                    variant="standard"
+                    mobileLayout={itemIdx === 0 ? 'lead' : 'row'}
+                    class="h-full"
+                  />
                 ))}
               </div>
 
               {/* Banner Publicitário Intermediário Estratégico Entre as Seções */}
               {idx === 1 && (
-                <div class="my-8 flex justify-center" aria-label="Espaço Publicitário Intermediário">
-                  <div class="w-full max-w-[728px] bg-white border border-neutral-200 rounded-2xl p-2 shadow-xs">
-                    <AdBanner slotType="content" customClass="!my-0" />
+                <div class="my-6 sm:my-8 flex justify-center" aria-label="Espaço Publicitário Intermediário">
+                  <div class="w-full max-w-[728px] bg-white sm:border sm:border-neutral-200 rounded-[24px] sm:rounded-2xl p-2 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs">
+                    <AdBanner slotType="in-article" customClass="!my-0" />
                   </div>
                 </div>
               )}
@@ -362,21 +334,21 @@ const secoesTematicas = [
             5. SEÇÃO DIVIDIDA: FEED MAIS RECENTES (65%) + SIDEBAR MAIS LIDAS (35%)
             Com ranking numerado (1 a 5) e card de alertas da comunidade estilo CPG
         ========================================================================= */}
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-12">
           
           {/* Coluna Esquerda: Feed de Notícias Recentes */}
           <div class="lg:col-span-2">
-            <div class="flex items-center justify-between border-b-2 border-neutral-200 pb-3 mb-6">
-              <h3 class="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight flex items-center gap-2.5">
-                <span class="w-2.5 h-6 bg-blue-600 rounded-full inline-block"></span>
+            <div class="flex items-center justify-between px-1 sm:px-0 sm:border-b-2 sm:border-neutral-200 pb-2.5 sm:pb-3 mb-2.5 sm:mb-6">
+              <h3 class="text-[19px] sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2 sm:gap-2.5">
+                <span class="w-1.5 h-5 sm:w-2.5 sm:h-6 bg-[#0077B6] rounded-full inline-block shrink-0"></span>
                 Mais Recentes
               </h3>
-              <span class="text-[11px] font-mono font-bold bg-neutral-100 text-neutral-700 border border-neutral-200 px-3 py-1 rounded-full">
+              <span class="hidden sm:inline-block text-[11px] font-mono font-bold bg-neutral-100 text-neutral-700 border border-neutral-200 px-3 py-1 rounded-full">
                 FEED CONTÍNUO
               </span>
             </div>
 
-            <div class="space-y-4">
+            <div class="bg-white rounded-[28px] shadow-[0_1px_4px_rgba(15,23,42,0.05)] overflow-hidden divide-y divide-slate-100 sm:bg-transparent sm:rounded-none sm:shadow-none sm:overflow-visible sm:divide-y-0 sm:space-y-4">
               {maisRecentes.length > 0 ? (
                 maisRecentes.map((item) => (
                   <NewsCard noticia={item} variant="compact" />
@@ -390,42 +362,42 @@ const secoesTematicas = [
           </div>
 
           {/* Coluna Direita: Sidebar com "Mais Lidas" Numeradas e Widget VIP */}
-          <div class="lg:col-span-1 space-y-6">
+          <div class="lg:col-span-1 space-y-5 sm:space-y-6">
             
             {/* Widget Mais Lidas com Ranking 1 a 5 na cor branca */}
-            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-xs">
-              <div class="flex items-center justify-between border-b border-neutral-100 pb-3 mb-2">
-                <h3 class="text-base font-bold text-neutral-900 flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-[#dd3333] inline-block"></span>
+            <div class="bg-white rounded-[28px] sm:rounded-2xl py-4 sm:p-5 sm:border sm:border-neutral-200 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs overflow-hidden">
+              <div class="flex items-center justify-between px-4 sm:px-0 border-b border-slate-100 pb-3 mb-1 sm:mb-2">
+                <h3 class="text-[17px] sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-1.5 h-4 sm:w-2 sm:h-2 rounded-full bg-[#dd3333] inline-block"></span>
                   Mais Lidas da Semana
                 </h3>
-                <span class="text-[10px] font-bold uppercase text-[#dd3333] tracking-wider">
+                <span class="text-[11px] sm:text-[10px] font-bold uppercase text-[#dd3333] tracking-wider">
                   EM ALTA
                 </span>
               </div>
 
-              <div class="divide-y divide-neutral-100">
+              <div class="divide-y divide-slate-100">
                 {maisLidas.map((item, index) => (
                   <NewsCard noticia={item} variant="ranked" rank={index + 1} />
                 ))}
               </div>
             </div>
 
-            {/* Widget Alertas em Tempo Real na cor branca com destaques vermelhos */}
-            <div class="bg-white text-neutral-900 rounded-2xl p-5 sm:p-6 border-2 border-neutral-200 shadow-xs relative overflow-hidden">
+            {/* Widget Alertas em Tempo Real */}
+            <div class="bg-white text-slate-900 rounded-[28px] sm:rounded-2xl p-5 sm:p-6 sm:border-2 sm:border-neutral-200 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs relative overflow-hidden">
               <div class="relative z-10">
-                <span class="inline-block bg-[#dd3333] text-white text-[10px] font-black uppercase px-3 py-1 rounded-full mb-3 tracking-wider shadow-2xs">
+                <span class="inline-block bg-[#0077B6] sm:bg-[#dd3333] text-white text-[10px] font-bold uppercase px-3 py-1 rounded-full mb-3 tracking-wider">
                   NOTIFICAÇÕES VIP
                 </span>
-                <h4 class="text-base sm:text-lg font-bold leading-tight mb-2 text-neutral-950">
+                <h4 class="text-base sm:text-lg font-bold leading-tight mb-2 text-slate-950">
                   Receba notícias urgentes no seu WhatsApp ou Telegram
                 </h4>
-                <p class="text-xs text-neutral-600 leading-relaxed mb-4">
+                <p class="text-[13px] sm:text-xs text-slate-600 leading-relaxed mb-4">
                   Acompanhe os principais furos jornalísticos, análises econômicas e vagas de emprego diretamente no celular.
                 </p>
                 <a 
                   href="/admin" 
-                  class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-neutral-900 hover:bg-[#dd3333] text-white font-bold text-xs transition-colors shadow-xs"
+                  class="inline-flex items-center justify-center gap-2 w-full py-3 sm:py-2.5 px-4 rounded-full bg-[#0077B6] hover:bg-[#005F92] sm:bg-neutral-900 sm:hover:bg-[#dd3333] text-white font-bold text-xs transition-colors shadow-xs"
                 >
                   <span>Acessar Notificações</span>
                   <span>→</span>
@@ -434,10 +406,10 @@ const secoesTematicas = [
             </div>
 
             {/* Banner Publicitário Lateral 300x250 na cor branca */}
-            <div class="bg-white rounded-2xl p-4 border border-neutral-200 shadow-xs flex flex-col items-center justify-center">
-              <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase text-neutral-400 mb-3 pb-2 border-b border-neutral-100">
+            <div class="bg-white rounded-[28px] sm:rounded-2xl p-4 sm:border sm:border-neutral-200 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs flex flex-col items-center justify-center">
+              <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase text-neutral-400 mb-3 pb-2 border-b border-slate-100">
                 <span>Espaço Publicitário</span>
-                <span class="bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded-full border border-neutral-200">300x250</span>
+                <span class="text-slate-500 sm:bg-neutral-100 sm:text-neutral-700 sm:px-2 sm:py-0.5 sm:rounded-full sm:border sm:border-neutral-200">300x250</span>
               </div>
               <AdBanner slotType="sidebar" customClass="!my-0" />
             </div>
