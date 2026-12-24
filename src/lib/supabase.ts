@@ -1057,44 +1057,62 @@ export async function deleteNoticia(
 export async function deleteMultipleNoticias(
   ids: string[]
 ): Promise<{ success: boolean; count: number; error: string | null }> {
-  if (!ids || ids.length === 0) {
+  const cleanIds = Array.from(
+    new Set((ids || []).map((id) => String(id ?? '').trim()).filter(Boolean))
+  );
+
+  if (cleanIds.length === 0) {
     return { success: true, count: 0, error: null };
   }
 
   const beforeCount = mockNoticiasList.length;
-  mockNoticiasList = mockNoticiasList.filter((n) => !ids.includes(n.id));
+  mockNoticiasList = mockNoticiasList.filter((n) => !cleanIds.includes(n.id));
   const removedFromMock = beforeCount - mockNoticiasList.length;
 
   if (!isConfigured) {
     return { success: true, count: removedFromMock, error: null };
   }
 
+  const CHUNK_SIZE = 25;
+  let totalDeleted = 0;
+
   try {
     const primaryClient = supabaseServiceKey ? supabaseAdmin : supabase;
-    let { error, count } = await primaryClient
-      .from('noticias')
-      .delete({ count: 'exact' })
-      .in('id', ids);
 
-    if (error && primaryClient !== supabase) {
-      const anonAttempt = await supabase
+    // Envia em lotes pequenos para evitar erro "400 Bad Request" / URI too long no PostgREST
+    for (let i = 0; i < cleanIds.length; i += CHUNK_SIZE) {
+      const chunk = cleanIds.slice(i, i + CHUNK_SIZE);
+      let { error, count } = await primaryClient
         .from('noticias')
         .delete({ count: 'exact' })
-        .in('id', ids);
-      if (!anonAttempt.error) {
-        error = null;
-        count = anonAttempt.count;
-      }
-    }
+        .in('id', chunk);
 
-    if (error) {
-      return { success: false, count: 0, error: error.message };
+      if (error && primaryClient !== supabase) {
+        const anonAttempt = await supabase
+          .from('noticias')
+          .delete({ count: 'exact' })
+          .in('id', chunk);
+        if (!anonAttempt.error) {
+          error = null;
+          count = anonAttempt.count;
+        }
+      }
+
+      if (error) {
+        return {
+          success: false,
+          count: totalDeleted,
+          error: error.message || 'Falha ao excluir lote de notícias.',
+        };
+      }
+
+      totalDeleted += count ?? chunk.length;
     }
 
     isTableMissing = false;
-    return { success: true, count: count ?? ids.length, error: null };
+    return { success: true, count: totalDeleted, error: null };
   } catch (err: any) {
-    return { success: false, count: 0, error: err?.message || 'Erro ao excluir notícias selecionadas.' };
+    return { success: false, count: totalDeleted, error: err?.message || 'Erro ao excluir notícias selecionadas.' };
   }
 }
 
@@ -1105,44 +1123,63 @@ export async function updateMultipleNoticiasStatus(
   ids: string[],
   publicado: boolean
 ): Promise<{ success: boolean; count: number; error: string | null }> {
-  if (!ids || ids.length === 0) {
+  const cleanIds = Array.from(
+    new Set((ids || []).map((id) => String(id ?? '').trim()).filter(Boolean))
+  );
+
+  if (cleanIds.length === 0) {
     return { success: true, count: 0, error: null };
   }
 
   mockNoticiasList.forEach((n) => {
-    if (ids.includes(n.id)) {
+    if (cleanIds.includes(n.id)) {
       n.publicado = publicado;
     }
   });
 
   if (!isConfigured) {
-    return { success: true, count: ids.length, error: null };
+    return { success: true, count: cleanIds.length, error: null };
   }
+
+  const CHUNK_SIZE = 25;
+  let totalUpdated = 0;
 
   try {
     const primaryClient = supabaseServiceKey ? supabaseAdmin : supabase;
-    let { error, count } = await primaryClient
-      .from('noticias')
-      .update({ publicado, updated_at: new Date().toISOString() })
-      .in('id', ids);
+    const nowIso = new Date().toISOString();
 
-    if (error && primaryClient !== supabase) {
-      const anonAttempt = await supabase
+    for (let i = 0; i < cleanIds.length; i += CHUNK_SIZE) {
+      const chunk = cleanIds.slice(i, i + CHUNK_SIZE);
+      let { error, count } = await primaryClient
         .from('noticias')
-        .update({ publicado, updated_at: new Date().toISOString() })
-        .in('id', ids);
-      if (!anonAttempt.error) {
-        error = null;
+        .update({ publicado, updated_at: nowIso })
+        .in('id', chunk);
+
+      if (error && primaryClient !== supabase) {
+        const anonAttempt = await supabase
+          .from('noticias')
+          .update({ publicado, updated_at: nowIso })
+          .in('id', chunk);
+        if (!anonAttempt.error) {
+          error = null;
+          count = anonAttempt.count;
+        }
       }
+
+      if (error) {
+        return {
+          success: false,
+          count: totalUpdated,
+          error: error.message || 'Falha ao atualizar lote de notícias.',
+        };
+      }
+
+      totalUpdated += count ?? chunk.length;
     }
 
-    if (error) {
-      return { success: false, count: 0, error: error.message };
-    }
-
-    return { success: true, count: count ?? ids.length, error: null };
+    return { success: true, count: totalUpdated, error: null };
   } catch (err: any) {
-    return { success: false, count: 0, error: err?.message || 'Erro ao atualizar status das notícias.' };
+    return { success: false, count: totalUpdated, error: err?.message || 'Erro ao atualizar status das notícias.' };
   }
 }
 

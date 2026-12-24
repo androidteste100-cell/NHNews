@@ -65,6 +65,40 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   try {
     const body = await request.json();
+
+    // Suporte a exclusão em lote via POST (evita proxies/CDNs que rejeitam body em requisições DELETE)
+    if (body?.action === 'bulk-delete') {
+      const targetIds: string[] = Array.isArray(body?.ids)
+        ? Array.from(new Set<string>(body.ids.map((s: any) => String(s ?? '').trim()).filter(Boolean)))
+        : [];
+
+      if (targetIds.length === 0) {
+        return new Response(JSON.stringify({ error: 'Nenhum ID válido informado para exclusão.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const { success, count, error } = await deleteMultipleNoticias(targetIds);
+      if (!success || error) {
+        return new Response(
+          JSON.stringify({ error: error || 'Não foi possível excluir as notícias selecionadas.', count }),
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' },
+          }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({ success: true, count, message: `${count} notícia(s) excluída(s) com sucesso.` }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
     const { titulo, resumo, conteudo, categoria, imagem, autor, publicado } = body;
     let { slug } = body;
 
@@ -246,12 +280,12 @@ export const DELETE: APIRoute = async ({ request, cookies }) => {
     // Suporte a exclusão de múltiplos IDs via JSON body ou query param `ids`
     let targetIds: string[] = [];
     if (idsParam) {
-      targetIds = idsParam.split(',').map((s) => s.trim()).filter(Boolean);
+      targetIds = Array.from(new Set(idsParam.split(',').map((s) => s.trim()).filter(Boolean)));
     } else {
       try {
         const body = await request.json();
         if (Array.isArray(body?.ids)) {
-          targetIds = body.ids.map((s: any) => String(s).trim()).filter(Boolean);
+          targetIds = Array.from(new Set(body.ids.map((s: any) => String(s ?? '').trim()).filter(Boolean)));
         }
       } catch {}
     }

@@ -1257,7 +1257,18 @@ git push -u origin main</pre>
   }
 
   function getSelectedIds() {
-    return getSelectedCheckboxes().map((cb) => cb.value).filter(Boolean);
+    return Array.from(
+      new Set(getSelectedCheckboxes().map((cb) => String(cb.value || '').trim()).filter(Boolean))
+    );
+  }
+
+  async function parseApiResponse(res) {
+    const rawText = await res.text();
+    try {
+      return rawText ? JSON.parse(rawText) : {};
+    } catch {
+      return { error: rawText || `Erro HTTP ${res.status}` };
+    }
   }
 
   function updateSelectionUI() {
@@ -1349,7 +1360,7 @@ git push -u origin main</pre>
     cb.addEventListener('change', updateSelectionUI);
   });
 
-  // Excluir selecionadas em lote
+  // Excluir selecionadas em lote (via POST em pacotes seguros de 50 IDs para evitar Bad Request)
   btnDeleteSelected?.addEventListener('click', async () => {
     const ids = getSelectedIds();
     if (ids.length === 0) {
@@ -1364,24 +1375,39 @@ git push -u origin main</pre>
 
     btnDeleteSelected.setAttribute('disabled', 'true');
     const originalText = btnDeleteSelected.innerHTML;
-    btnDeleteSelected.innerHTML = '<span>⏳</span><span>Excluindo...</span>';
+    const CLIENT_CHUNK = 50;
+    let totalDeleted = 0;
 
     try {
-      const res = await fetch('/api/admin/noticias', {
-        method: 'DELETE',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ ids }),
-      });
+      for (let i = 0; i < ids.length; i += CLIENT_CHUNK) {
+        const chunk = ids.slice(i, i + CLIENT_CHUNK);
+        btnDeleteSelected.innerHTML = `<span>⏳</span><span>Excluindo ${Math.min(i + chunk.length, ids.length)}/${ids.length}...</span>`;
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Falha ao excluir matérias selecionadas.');
+        const res = await fetch('/api/admin/noticias', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ action: 'bulk-delete', ids: chunk }),
+        });
 
-      alert(data.message || `${ids.length} matéria(s) excluída(s) com sucesso!`);
+        const data = await parseApiResponse(res);
+        if (!res.ok) {
+          throw new Error(data.error || `Falha ao excluir matérias selecionadas (HTTP ${res.status}).`);
+        }
+
+        totalDeleted += typeof data.count === 'number' ? data.count : chunk.length;
+      }
+
+      alert(`${totalDeleted || ids.length} matéria(s) excluída(s) com sucesso!`);
       reloadWithAuth();
     } catch (err) {
-      alert(err.message || 'Erro inesperado ao excluir matérias.');
-      btnDeleteSelected.removeAttribute('disabled');
-      btnDeleteSelected.innerHTML = originalText;
+      const partialNote = totalDeleted > 0 ? ` (${totalDeleted} já foram excluídas)` : '';
+      alert(`${err.message || 'Erro inesperado ao excluir matérias.'}${partialNote}`);
+      if (totalDeleted > 0) {
+        reloadWithAuth();
+      } else {
+        btnDeleteSelected.removeAttribute('disabled');
+        btnDeleteSelected.innerHTML = originalText;
+      }
     }
   });
 
@@ -1392,17 +1418,22 @@ git push -u origin main</pre>
 
     btnPublishSelected.setAttribute('disabled', 'true');
     const originalText = btnPublishSelected.innerHTML;
-    btnPublishSelected.innerHTML = '<span>⏳</span><span>Publicando...</span>';
+    const CLIENT_CHUNK = 50;
 
     try {
-      const res = await fetch('/api/admin/noticias', {
-        method: 'PATCH',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ ids, publicado: true }),
-      });
+      for (let i = 0; i < ids.length; i += CLIENT_CHUNK) {
+        const chunk = ids.slice(i, i + CLIENT_CHUNK);
+        btnPublishSelected.innerHTML = `<span>⏳</span><span>Publicando ${Math.min(i + chunk.length, ids.length)}/${ids.length}...</span>`;
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Falha ao publicar matérias selecionadas.');
+        const res = await fetch('/api/admin/noticias', {
+          method: 'PATCH',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ ids: chunk, publicado: true }),
+        });
+
+        const data = await parseApiResponse(res);
+        if (!res.ok) throw new Error(data.error || 'Falha ao publicar matérias selecionadas.');
+      }
 
       reloadWithAuth();
     } catch (err) {
@@ -1419,17 +1450,22 @@ git push -u origin main</pre>
 
     btnDraftSelected.setAttribute('disabled', 'true');
     const originalText = btnDraftSelected.innerHTML;
-    btnDraftSelected.innerHTML = '<span>⏳</span><span>Alterando...</span>';
+    const CLIENT_CHUNK = 50;
 
     try {
-      const res = await fetch('/api/admin/noticias', {
-        method: 'PATCH',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ ids, publicado: false }),
-      });
+      for (let i = 0; i < ids.length; i += CLIENT_CHUNK) {
+        const chunk = ids.slice(i, i + CLIENT_CHUNK);
+        btnDraftSelected.innerHTML = `<span>⏳</span><span>Alterando ${Math.min(i + chunk.length, ids.length)}/${ids.length}...</span>`;
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Falha ao alterar status das matérias selecionadas.');
+        const res = await fetch('/api/admin/noticias', {
+          method: 'PATCH',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ ids: chunk, publicado: false }),
+        });
+
+        const data = await parseApiResponse(res);
+        if (!res.ok) throw new Error(data.error || 'Falha ao alterar status das matérias selecionadas.');
+      }
 
       reloadWithAuth();
     } catch (err) {
