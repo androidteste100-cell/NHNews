@@ -30,34 +30,6 @@ const safeSlug = (noticia.slug && noticia.slug.trim().replace(/^\/+|\/+$/g, ''))
 const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=1200&auto=format&fit=crop';
 const safeImage = (noticia.imagem && noticia.imagem.trim()) || DEFAULT_IMAGE;
 
-// Formatação amigável de data e hora em português
-const dateObj = new Date(noticia.created_at || Date.now());
-const validDate = isNaN(dateObj.getTime()) ? new Date() : dateObj;
-const dateFormatted = validDate.toLocaleDateString('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-const timeFormatted = validDate.toLocaleTimeString('pt-BR', {
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const dateTimeFormatted = `${dateFormatted} às ${timeFormatted}`;
-
-// Tempo relativo compacto para leitura rápida no celular (estilo Samsung News)
-const diffMs = Date.now() - validDate.getTime();
-const diffMin = Math.max(1, Math.floor(diffMs / 60000));
-const diffHours = Math.floor(diffMin / 60);
-const diffDays = Math.floor(diffHours / 24);
-const relativeTime =
-  diffMin < 60
-    ? `há ${diffMin} min`
-    : diffHours < 24
-      ? `há ${diffHours}h`
-      : diffDays === 1
-        ? 'ontem'
-        : validDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-
 // Categoria normalizada e estilo temático específico
 const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
 ---
@@ -113,9 +85,6 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="sm:hidden">{noticia.autor || 'HNEWS'}</span>
             <span class="hidden sm:inline">Por <strong class="text-white font-semibold">{noticia.autor || 'Redação'}</strong></span>
-            <span aria-hidden="true">·</span>
-            <time datetime={noticia.created_at} class="sm:hidden">{relativeTime}</time>
-            <time datetime={noticia.created_at} class="hidden sm:inline">{dateTimeFormatted}</time>
           </div>
           <span class="hidden sm:flex text-white group-hover:text-neutral-200 font-bold transition-colors items-center gap-1">
             Ler completa →
@@ -168,17 +137,14 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
         </h3>
       </div>
 
-      {/* Metadados Mobile (limpos, sem borda/caixa) */}
-      <div class="flex sm:hidden items-center gap-1.5 text-[11px] text-slate-500 mt-1.5 tabular-nums">
-        <span class="truncate max-w-[120px]">{noticia.autor || 'HNEWS'}</span>
-        <span aria-hidden="true">·</span>
-        <time datetime={noticia.created_at} class="shrink-0">{relativeTime}</time>
+      {/* Metadados Mobile (limpos, sem data/hora) */}
+      <div class="flex sm:hidden items-center gap-1.5 text-[11px] text-slate-500 mt-1.5">
+        <span class="truncate max-w-[160px]">{noticia.autor || 'HNEWS'}</span>
       </div>
 
-      {/* Metadados Desktop originais */}
+      {/* Metadados Desktop (sem data/hora) */}
       <div class="hidden sm:flex pt-2 mt-2 border-t border-neutral-100 items-center justify-between text-[11px] text-neutral-500 font-medium">
-        <span class="truncate max-w-[110px]">{noticia.autor || 'Redação'}</span>
-        <time datetime={noticia.created_at} class="shrink-0">{dateTimeFormatted}</time>
+        <span class="truncate max-w-[180px]">{noticia.autor || 'Redação'}</span>
       </div>
     </div>
   </article>
@@ -197,17 +163,12 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
         <a href={`/categoria/${catStyle.slug}`} class={`text-[11px] sm:text-[10px] font-bold ${catStyle.text} ${catStyle.hoverText} sm:uppercase sm:tracking-wider inline-block`}>
           {catStyle.name}
         </a>
-        <span class="text-slate-300 sm:hidden" aria-hidden="true">·</span>
-        <time datetime={noticia.created_at} class="text-[11px] text-slate-400 sm:hidden tabular-nums">{relativeTime}</time>
       </div>
       <h4 class={`text-[14px] sm:text-sm font-bold text-slate-900 line-clamp-2 leading-[1.32] sm:leading-snug ${catStyle.hoverText} transition-colors`}>
         <a href={`/noticia/${safeSlug}`} class="focus:outline-none">
           {safeTitle}
         </a>
       </h4>
-      <div class="hidden sm:flex items-center gap-2 text-[10px] text-neutral-400 mt-1">
-        <time datetime={noticia.created_at}>{dateTimeFormatted}</time>
-      </div>
     </div>
     <a href={`/noticia/${safeSlug}`} class="w-[68px] h-[68px] sm:w-20 sm:h-20 shrink-0 rounded-[16px] sm:rounded-xl overflow-hidden relative block focus:outline-none bg-slate-100 sm:order-2" aria-label={`Ler notícia: ${safeTitle}`}>
       <img
@@ -267,13 +228,9 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
           </p>
         )}
       </div>
-      <div class="flex items-center justify-between mt-1.5 sm:mt-2 sm:pt-2 sm:border-t sm:border-neutral-100 text-[11px] text-slate-500 tabular-nums">
-        <div class="flex items-center gap-1.5 sm:hidden">
-          <span class="truncate max-w-[120px]">{noticia.autor || 'HNEWS'}</span>
-          <span aria-hidden="true">·</span>
-          <time datetime={noticia.created_at}>{relativeTime}</time>
-        </div>
-        <time datetime={noticia.created_at} class="hidden sm:inline">{dateTimeFormatted}</time>
+      <div class="flex items-center justify-between mt-1.5 sm:mt-2 sm:pt-2 sm:border-t sm:border-neutral-100 text-[11px] text-slate-500">
+        <span class="sm:hidden truncate max-w-[160px]">{noticia.autor || 'HNEWS'}</span>
+        <span class="hidden sm:inline truncate max-w-[180px]">{noticia.autor || 'Redação'}</span>
         <span class={`hidden sm:flex font-bold ${catStyle.text} group-hover:translate-x-1 transition-transform items-center gap-1 text-xs`}>
           Ler matéria <span>→</span>
         </span>
@@ -338,16 +295,14 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
             </p>
           )}
         </div>
-        {/* Metadados Mobile */}
-        <div class="flex sm:hidden items-center gap-1.5 text-[11px] text-slate-500 mt-2 tabular-nums">
-          <span class="truncate max-w-[140px]">{noticia.autor || 'HNEWS'}</span>
-          <span aria-hidden="true">·</span>
-          <time datetime={noticia.created_at} class="shrink-0">{relativeTime}</time>
+        {/* Metadados Mobile (sem data/hora) */}
+        <div class="flex sm:hidden items-center gap-1.5 text-[11px] text-slate-500 mt-2">
+          <span class="truncate max-w-[180px]">{noticia.autor || 'HNEWS'}</span>
         </div>
       </div>
     </div>
     <div class="hidden sm:flex px-4 sm:px-5 pb-4 pt-3 border-t border-neutral-100 justify-between items-center text-[11px] text-neutral-500">
-      <span>{noticia.autor || 'Redação'} • {dateTimeFormatted}</span>
+      <span>{noticia.autor || 'Redação'}</span>
       <a href={`/noticia/${safeSlug}`} class={`w-7 h-7 rounded-full bg-neutral-100 text-neutral-700 ${catStyle.hoverBg} hover:text-white flex items-center justify-center text-xs transition-colors focus:outline-none`} aria-label="Abrir matéria">
         →
       </a>
