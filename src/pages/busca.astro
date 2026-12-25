@@ -1,0 +1,93 @@
+---
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+
+import Layout from '../layouts/Layout.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { getRecentNoticias } from '../lib/supabase';
+
+const rawQuery = (Astro.url.searchParams.get('q') || '').trim();
+
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+const normalizedQuery = normalize(rawQuery);
+const todasNoticias = await getRecentNoticias(120);
+
+const resultados = normalizedQuery
+  ? todasNoticias.filter((item) => {
+      const haystack = normalize(
+        [item.titulo, item.resumo, item.categoria, item.autor].filter(Boolean).join(' ')
+      );
+      return haystack.includes(normalizedQuery);
+    })
+  : [];
+
+const siteUrl = Astro.site?.origin || Astro.url.origin;
+const canonicalUrl = `${siteUrl}/busca${rawQuery ? `?q=${encodeURIComponent(rawQuery)}` : ''}`;
+---
+
+<Layout
+  title={rawQuery ? `Busca: ${rawQuery} — HNEWS ALAGOAS` : 'Buscar notícias — HNEWS ALAGOAS'}
+  description="Pesquise reportagens, cidades, editorias e últimas notícias no HNEWS ALAGOAS."
+  canonicalURL={canonicalUrl}
+>
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <div class="bg-white rounded-[24px] sm:rounded-2xl p-5 sm:p-6 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:border sm:border-neutral-200 mb-6">
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-3">
+        Buscar notícias
+      </h1>
+      <form action="/busca" method="GET" class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          type="search"
+          name="q"
+          value={rawQuery}
+          placeholder="Digite um assunto, cidade ou palavra-chave..."
+          class="flex-1 h-11 px-4 rounded-full bg-slate-100 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+        />
+        <button
+          type="submit"
+          class="h-11 px-6 rounded-full bg-[#0077B6] hover:bg-[#005F92] text-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+        >
+          Pesquisar
+        </button>
+      </form>
+      {rawQuery && (
+        <p class="text-xs text-slate-500 mt-3 tabular-nums">
+          {resultados.length} {resultados.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} para <strong class="text-slate-800">"{rawQuery}"</strong>
+        </p>
+      )}
+    </div>
+
+    {rawQuery && resultados.length > 0 ? (
+      <div class="bg-white rounded-[28px] shadow-[0_1px_4px_rgba(15,23,42,0.05)] overflow-hidden divide-y divide-slate-100 md:bg-transparent md:rounded-none md:shadow-none md:overflow-visible md:divide-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5">
+        {resultados.map((item, index) => (
+          <NewsCard noticia={item} variant="standard" mobileLayout={index === 0 ? 'lead' : 'row'} />
+        ))}
+      </div>
+    ) : rawQuery ? (
+      <div class="bg-white rounded-[28px] sm:rounded-2xl p-10 text-center shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:border sm:border-neutral-200">
+        <h2 class="text-lg font-bold text-slate-900 mb-2">Nenhuma notícia encontrada</h2>
+        <p class="text-sm text-slate-500 mb-5">
+          Tente pesquisar com outras palavras-chave ou navegue pelas editorias no menu acima.
+        </p>
+        <a
+          href="/"
+          class="inline-flex items-center justify-center h-10 px-5 rounded-full bg-[#0077B6] hover:bg-[#005F92] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+        >
+          Voltar ao início
+        </a>
+      </div>
+    ) : (
+      <div class="bg-white rounded-[28px] sm:rounded-2xl p-10 text-center shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:border sm:border-neutral-200">
+        <p class="text-sm text-slate-500">
+          Digite um termo acima para encontrar notícias publicadas no portal.
+        </p>
+      </div>
+    )}
+  </div>
+</Layout>

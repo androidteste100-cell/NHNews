@@ -1,7 +1,7 @@
 ---
 interface Props {
   variant?: 'stacked' | 'horizontal';
-  theme?: 'original' | 'on-dark';
+  theme?: 'original' | 'on-dark' | 'on-blue';
   height?: number | string;
   class?: string;
 }
@@ -17,6 +17,7 @@ const {
 // Preservadas rigorosamente sem distorção ou clareamento indevido
 const textColorRed = '#BA2327';
 const textColorBlue = '#234A75';
+const isOnBlue = theme === 'on-blue';
 ---
 
 {variant === 'stacked' ? (
@@ -84,7 +85,7 @@ const textColorBlue = '#234A75';
     style={{ height: typeof height === 'number' ? `${height}px` : height }}
   >
     <svg
-      viewBox="0 0 208 154"
+      viewBox={isOnBlue ? '-8 -8 224 156' : '0 0 208 154'}
       class="h-full w-auto max-h-full shrink-0"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -93,41 +94,58 @@ const textColorBlue = '#234A75';
       style="background: transparent;"
     >
       <defs>
-        <linearGradient id="h-f-h" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={isOnBlue ? 'h-f-hb' : 'h-f-h'} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#C72A2E"/>
           <stop offset="100%" stop-color="#AA1E22"/>
         </linearGradient>
-        <linearGradient id="h-s-h" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={isOnBlue ? 'h-s-hb' : 'h-s-h'} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#7F1518"/>
           <stop offset="100%" stop-color="#671012"/>
         </linearGradient>
-        <linearGradient id="n-s-h" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={isOnBlue ? 'n-s-hb' : 'n-s-h'} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#142C44"/>
           <stop offset="100%" stop-color="#0E2033"/>
         </linearGradient>
-        <linearGradient id="n-f-h" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={isOnBlue ? 'n-f-hb' : 'n-f-h'} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#2D5C8F"/>
           <stop offset="100%" stop-color="#1E3E63"/>
         </linearGradient>
       </defs>
 
+      {isOnBlue && (
+        <g stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" fill="#FFFFFF">
+          <path d="M 0 0 L 34 0 L 34 51 L 70 51 L 70 83 L 34 83 L 34 123 L 0 107 Z"/>
+          <path d="M 70 0 L 104 0 L 104 139 L 70 123 L 70 83 L 70 51 Z"/>
+          <path d="M 104 0 L 138 0 L 138 123 L 104 139 Z"/>
+          <path d="M 138 0 L 174 83 L 174 0 L 208 0 L 208 107 L 174 123 L 138 40 Z"/>
+        </g>
+      )}
+
       <!-- H -->
-      <path d="M 0 0 L 34 0 L 34 51 L 70 51 L 70 83 L 34 83 L 34 123 L 0 107 Z" fill="url(#h-f-h)"/>
-      <path d="M 70 0 L 104 0 L 104 139 L 70 123 L 70 83 L 70 51 Z" fill="url(#h-s-h)"/>
+      <path d="M 0 0 L 34 0 L 34 51 L 70 51 L 70 83 L 34 83 L 34 123 L 0 107 Z" fill={`url(#${isOnBlue ? 'h-f-hb' : 'h-f-h'})`}/>
+      <path d="M 70 0 L 104 0 L 104 139 L 70 123 L 70 83 L 70 51 Z" fill={`url(#${isOnBlue ? 'h-s-hb' : 'h-s-h'})`}/>
 
       <!-- N -->
-      <path d="M 104 0 L 138 0 L 138 123 L 104 139 Z" fill="url(#n-s-h)"/>
-      <path d="M 138 0 L 174 83 L 174 0 L 208 0 L 208 107 L 174 123 L 138 40 Z" fill="url(#n-f-h)"/>
+      <path d="M 104 0 L 138 0 L 138 123 L 104 139 Z" fill={`url(#${isOnBlue ? 'n-s-hb' : 'n-s-h'})`}/>
+      <path d="M 138 0 L 174 83 L 174 0 L 208 0 L 208 107 L 174 123 L 138 40 Z" fill={`url(#${isOnBlue ? 'n-f-hb' : 'n-f-h'})`}/>
     </svg>
 
-    <div class="flex flex-col leading-none">
-      <div class="flex items-baseline tracking-tight font-black text-xl sm:text-2xl uppercase">
-        <span class="text-[#BA2327]">HNEWS</span>
-        <span class="ml-1.5 text-[#234A75]">ALAGOAS</span>
+    {isOnBlue ? (
+      <div class="flex items-center gap-2 sm:gap-2.5 leading-none font-['Montserrat',sans-serif]">
+        <span class="text-white font-black text-[18px] sm:text-[22px] tracking-tight">HNEWS</span>
+        <span class="w-px h-5 sm:h-6 bg-white/45" aria-hidden="true"></span>
+        <span class="text-white/95 font-extrabold text-[15px] sm:text-[18px] tracking-[0.04em]">ALAGOAS</span>
       </div>
-      <span class="text-[9px] font-bold uppercase tracking-widest mt-0.5 text-slate-500">
-        Jornalismo em Tempo Real
-      </span>
-    </div>
+    ) : (
+      <div class="flex flex-col leading-none">
+        <div class="flex items-baseline tracking-tight font-black text-xl sm:text-2xl uppercase">
+          <span class="text-[#BA2327]">HNEWS</span>
+          <span class="ml-1.5 text-[#234A75]">ALAGOAS</span>
+        </div>
+        <span class="text-[9px] font-bold uppercase tracking-widest mt-0.5 text-slate-500">
+          Jornalismo em Tempo Real
+        </span>
+      </div>
+    )}
   </div>
 )}

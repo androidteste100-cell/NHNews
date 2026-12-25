@@ -4,27 +4,14 @@ import Logo from './Logo.astro';
 import { OFFICIAL_CATEGORIES } from '../lib/categories';
 
 const navCategories = [
-  { name: 'Início', href: '/', slug: '' },
+  { name: 'Início', shortName: 'Início', href: '/', slug: '' },
   ...OFFICIAL_CATEGORIES.map((cat) => ({
     name: cat.name,
+    shortName: cat.slug === 'cultura-lazer-variedades' ? 'Cultura' : cat.name,
     href: `/categoria/${cat.slug}`,
     slug: cat.slug,
   })),
 ];
-
-const trendingTags = [
-  { name: 'Maceió Hoje', href: '/categoria/maceio' },
-  { name: 'Segurança & Polícia', href: '/categoria/policia' },
-  { name: 'Esportes', href: '/categoria/esporte' },
-  { name: 'Negócios & Mercado', href: '/categoria/economia' },
-];
-
-const currentDate = new Date().toLocaleDateString('pt-BR', {
-  weekday: 'long',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
 
 const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => {
@@ -34,134 +21,281 @@ const isCurrent = (href: string) => {
 ---
 
 <header class="w-full bg-white">
-  {/* Topbar Informativa com data e links (Desktop) */}
-  <div class="hidden sm:block border-b border-[#005F92] text-[11px] text-blue-100 py-1.5 px-4 sm:px-8 bg-[#023E8A]">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-      <div class="flex items-center gap-2 capitalize font-medium">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-white">{currentDate}</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="/rss.xml" class="hover:text-white transition-colors flex items-center gap-1 font-semibold text-blue-100" target="_blank" rel="noopener noreferrer">
-          <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" width="14" height="14" style="width: 14px; height: 14px; max-width: 14px; max-height: 14px;" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/>
+  {/* =========================================================================
+      FAIXA 1: BARRA SUPERIOR AZUL INSTITUCIONAL (#0077B6)
+      Estilo editorial limpo: Menu + Busca à esquerda | Logo centralizada | Admin à direita
+  ========================================================================= */}
+  <div class="w-full bg-[#0077B6] text-white relative z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8 h-[60px] sm:h-[68px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      
+      {/* Esquerda: Menu Hambúrguer + Busca */}
+      <div class="flex items-center gap-1 sm:gap-2 justify-start">
+        <button
+          id="header-menu-toggle"
+          type="button"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-full text-white hover:bg-white/15 active:bg-white/25 transition-colors cursor-pointer"
+          aria-label="Abrir menu de editorias"
+          aria-expanded="false"
+          aria-controls="header-menu-drawer"
+        >
+          <svg class="w-5 h-5" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-          RSS FEED
-        </a>
-        <a href="/sitemap.xml" class="hover:text-white transition-colors font-semibold text-blue-100" target="_blank" rel="noopener noreferrer">SITEMAP</a>
-        <span class="text-blue-300/60">|</span>
-        <span class="font-mono text-[10px] uppercase text-blue-200">SSR EDGE VERCEL</span>
-      </div>
-    </div>
-  </div>
+        </button>
 
-  {/* Barra Principal da Marca (Fundo Branco Limpo - Preserva 100% as Cores Oficiais do Logo) */}
-  <div class="w-full bg-white text-slate-900 border-b border-slate-100 sm:border-neutral-200 sm:shadow-2xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <a href="/" class="group flex items-center gap-3 transition-transform hover:scale-[1.01] shrink-0" title="HNEWS ALAGOAS — Início">
-          <Logo variant="stacked" theme="original" height={84} class="shrink-0 max-h-[52px] sm:max-h-[84px]" />
-        </a>
-        <div class="hidden sm:flex flex-col justify-center pl-3.5 border-l-2 border-neutral-200 py-1">
-          <span class="text-[11px] font-bold text-slate-600 uppercase tracking-widest leading-tight">
-            Jornalismo em Tempo Real
-          </span>
-          <span class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
-            Alagoas & Brasil
-          </span>
-        </div>
+        <button
+          id="header-search-toggle"
+          type="button"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-full text-white hover:bg-white/15 active:bg-white/25 transition-colors cursor-pointer"
+          aria-label="Buscar notícias"
+          aria-expanded="false"
+          aria-controls="header-search-panel"
+        >
+          <svg class="w-[19px] h-[19px]" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
       </div>
 
-      {/* Ações e Status */}
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <a 
-          href="/admin" 
-          class="text-[11px] sm:text-xs font-semibold sm:font-mono sm:font-bold bg-[#BA2327] hover:bg-[#9B1C20] text-white border border-transparent px-3.5 sm:px-4 py-2 rounded-full transition-all flex items-center gap-1.5 sm:gap-2 shadow-xs whitespace-nowrap min-h-[38px] sm:min-h-0"
+      {/* Centro: Marca HNEWS | ALAGOAS centralizada (emblema oficial transparente sem caixa branca) */}
+      <div class="flex items-center justify-center">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2.5 sm:gap-3 transition-opacity hover:opacity-95 whitespace-nowrap shrink-0"
+          title="HNEWS ALAGOAS — Início"
+        >
+          <Logo variant="horizontal" theme="on-blue" height={34} class="sm:hidden shrink-0" />
+          <Logo variant="horizontal" theme="on-blue" height={40} class="hidden sm:inline-flex shrink-0" />
+        </a>
+      </div>
+
+      {/* Direita: Acesso rápido ao Painel Admin */}
+      <div class="flex items-center justify-end">
+        <a
+          href="/admin"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 rounded-full text-[11px] sm:text-xs font-bold tracking-wide text-white/95 hover:text-white hover:bg-white/15 active:bg-white/25 transition-colors whitespace-nowrap shrink-0"
           title="Acessar Painel de Redação e Gerenciamento"
         >
-          <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-white animate-pulse"></span>
-          <svg class="w-3.5 h-3.5 sm:hidden shrink-0" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          <svg class="w-4 h-4 shrink-0" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
           </svg>
-          <span class="sm:hidden">Admin</span>
-          <span class="hidden sm:inline">PAINEL ADMIN</span>
+          <span class="hidden sm:inline uppercase">Admin</span>
         </a>
+      </div>
+    </div>
 
-        <div class="hidden sm:flex text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-full tracking-tight items-center gap-2 shadow-2xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-          <span>LIVE: SSR OK</span>
-        </div>
+    {/* Painel de Busca Expansível */}
+    <div id="header-search-panel" class="hidden bg-[#00649A] border-t border-white/15">
+      <div class="max-w-3xl mx-auto px-4 py-3">
+        <form action="/busca" method="GET" class="flex items-center gap-2">
+          <input
+            id="header-search-input"
+            type="search"
+            name="q"
+            placeholder="Buscar notícias, cidades ou assuntos..."
+            class="flex-1 min-w-0 h-10 px-4 rounded-full bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-white/60"
+            required
+          />
+          <button
+            type="submit"
+            class="h-10 px-5 rounded-full bg-[#023E8A] hover:bg-[#032E66] text-white text-xs font-bold uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+          >
+            Buscar
+          </button>
+          <button
+            id="header-search-close"
+            type="button"
+            class="w-10 h-10 rounded-full text-white/85 hover:text-white hover:bg-white/15 inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            aria-label="Fechar busca"
+          >
+            <svg class="w-5 h-5" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
       </div>
     </div>
   </div>
 
   {/* =========================================================================
-      BARRA DE MENU SUPERIOR E CATEGORIAS (AZUL INSTITUCIONAL #0077B6)
+      FAIXA 2: MENU DE EDITORIAS EM FUNDO BRANCO (FIXO AO ROLAR)
+      Tipografia limpa em caixa alta escura sobre branco, fiel à referência
   ========================================================================= */}
-  <div class="sticky top-0 z-40 bg-[#0077B6] text-white border-b border-[#005F92] shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-4">
-      
-      {/* Menu Superior Desktop */}
-      <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 overflow-x-auto scrollbar-none py-0.5" aria-label="Menu Superior de Categorias">
+  <div class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8">
+      <nav
+        class="flex items-center justify-start lg:justify-center gap-5 sm:gap-6 xl:gap-8 overflow-x-auto scrollbar-none h-[44px] sm:h-[46px]"
+        aria-label="Menu de Editorias"
+      >
         {navCategories.map((cat) => {
           const active = isCurrent(cat.href);
           return (
             <a
               href={cat.href}
-              class={`px-3 xl:px-3.5 py-1.5 rounded-full text-[11px] xl:text-xs font-bold uppercase tracking-wider shrink-0 transition-all duration-150 ${
+              class={`inline-flex items-center h-full text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 ${
                 active
-                  ? 'bg-white text-[#0077B6] shadow-xs font-black'
-                  : 'text-white/95 hover:text-white hover:bg-white/20 font-bold'
+                  ? 'border-[#0077B6] text-[#0077B6]'
+                  : 'border-transparent text-slate-900 hover:text-[#0077B6]'
               }`}
             >
-              {cat.name}
+              {cat.shortName}
             </a>
           );
         })}
       </nav>
-
-      {/* Tags Rápidas em Destaque no Menu Superior */}
-      <div class="hidden xl:flex items-center gap-2 text-xs font-medium">
-        <span class="text-[10px] font-mono font-bold text-blue-200 uppercase">Tópicos:</span>
-        {trendingTags.map((tag) => (
-          <a
-            href={tag.href}
-            class="px-2.5 py-1 rounded-full bg-[#023E8A]/70 hover:bg-white text-blue-100 hover:text-[#0077B6] border border-blue-400/30 text-[11px] font-semibold transition-all shadow-2xs"
-          >
-            #{tag.name}
-          </a>
-        ))}
-      </div>
-
-      {/* Menu Mobile Horizontal Scrollable (Abas estilo Samsung News / One UI em Azul Institucional) */}
-      <div class="lg:hidden w-full overflow-x-auto scrollbar-none py-0.5 -mx-1 px-1">
-        <nav class="flex items-center gap-1.5 whitespace-nowrap" aria-label="Menu Superior Mobile">
-          {navCategories.map((cat) => {
-            const active = isCurrent(cat.href);
-            return (
-              <a
-                href={cat.href}
-                class={`px-3.5 py-1.5 rounded-full text-[12px] tracking-tight shrink-0 transition-all duration-150 active:scale-[0.97] ${
-                  active
-                    ? 'bg-white text-[#0077B6] shadow-xs font-bold'
-                    : 'text-white/90 hover:text-white hover:bg-white/15 font-semibold'
-                }`}
-              >
-                {cat.name}
-              </a>
-            );
-          })}
-        </nav>
-      </div>
-
     </div>
   </div>
 
-  {/* Banner Publicitário Dedicado abaixo do cabeçalho e menu (min-h-[90px] para mitigar CLS) */}
+  {/* Banner Publicitário logo abaixo da faixa branca (min-h-[90px] para mitigar CLS) */}
   <div class="w-full bg-[#F2F4F7] sm:bg-white sm:border-b sm:border-neutral-100 flex items-center justify-center min-h-[90px] px-4 pt-3 pb-1 sm:py-2">
     <div class="w-full max-w-[728px] bg-white rounded-[20px] sm:rounded-none p-1.5 sm:p-0 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:shadow-none">
       <AdBanner slotType="header" customClass="!my-0" />
     </div>
   </div>
+
+  {/* =========================================================================
+      GAVETA LATERAL DO MENU (ABRE AO CLICAR NO ÍCONE ☰)
+  ========================================================================= */}
+  <div id="header-menu-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Menu de navegação">
+    <div id="header-menu-backdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"></div>
+
+    <aside class="relative z-10 w-[300px] max-w-[85vw] h-full bg-white text-slate-900 shadow-2xl flex flex-col overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <a href="/" class="inline-flex items-center" title="HNEWS ALAGOAS — Início">
+          <Logo variant="stacked" theme="original" height={48} />
+        </a>
+        <button
+          id="header-menu-close"
+          type="button"
+          class="w-10 h-10 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Fechar menu"
+        >
+          <svg class="w-5 h-5" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="px-4 py-3 border-b border-slate-100">
+        <form action="/busca" method="GET" class="flex items-center gap-2">
+          <input
+            type="search"
+            name="q"
+            placeholder="Buscar no portal..."
+            class="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-slate-100 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+            required
+          />
+          <button
+            type="submit"
+            class="w-10 h-10 rounded-full bg-[#0077B6] text-white inline-flex items-center justify-center shrink-0 hover:bg-[#005F92] transition-colors cursor-pointer"
+            aria-label="Pesquisar"
+          >
+            <svg class="w-4 h-4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <nav class="flex-1 px-3 py-3 space-y-0.5" aria-label="Todas as editorias">
+        <a
+          href="/"
+          class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+            currentPath === '/' ? 'bg-[#0077B6]/10 text-[#0077B6]' : 'text-slate-800 hover:bg-slate-100'
+          }`}
+        >
+          <span>Início</span>
+          <span class="text-slate-400">›</span>
+        </a>
+
+        <div class="pt-3 pb-1 px-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          Editorias
+        </div>
+
+        {OFFICIAL_CATEGORIES.map((cat) => {
+          const active = isCurrent(`/categoria/${cat.slug}`);
+          return (
+            <a
+              href={`/categoria/${cat.slug}`}
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                active ? 'bg-[#0077B6]/10 text-[#0077B6] font-bold' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span class="flex items-center gap-2.5">
+                <span class={`w-2 h-2 rounded-full ${cat.bg} shrink-0`}></span>
+                <span>{cat.name}</span>
+              </span>
+              <span class="text-slate-300">›</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      <div class="p-4 border-t border-slate-100 space-y-2">
+        <a
+          href="/admin"
+          class="flex items-center justify-center gap-2 w-full h-11 rounded-full bg-[#0077B6] hover:bg-[#005F92] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+        >
+          Painel Administrativo
+        </a>
+        <div class="flex items-center justify-center gap-4 pt-1 text-[11px] font-semibold text-slate-500">
+          <a href="/rss.xml" class="hover:text-[#0077B6] transition-colors" target="_blank" rel="noopener noreferrer">RSS Feed</a>
+          <span aria-hidden="true">·</span>
+          <a href="/sitemap.xml" class="hover:text-[#0077B6] transition-colors" target="_blank" rel="noopener noreferrer">Sitemap</a>
+        </div>
+      </div>
+    </aside>
+  </div>
 </header>
+
+<script is:inline>
+  (() => {
+    const menuToggle = document.getElementById('header-menu-toggle');
+    const menuDrawer = document.getElementById('header-menu-drawer');
+    const menuClose = document.getElementById('header-menu-close');
+    const menuBackdrop = document.getElementById('header-menu-backdrop');
+
+    const searchToggle = document.getElementById('header-search-toggle');
+    const searchPanel = document.getElementById('header-search-panel');
+    const searchClose = document.getElementById('header-search-close');
+    const searchInput = document.getElementById('header-search-input');
+
+    const setMenuOpen = (open) => {
+      if (!menuDrawer || !menuToggle) return;
+      menuDrawer.classList.toggle('hidden', !open);
+      menuToggle.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    const setSearchOpen = (open) => {
+      if (!searchPanel || !searchToggle) return;
+      searchPanel.classList.toggle('hidden', !open);
+      searchToggle.setAttribute('aria-expanded', String(open));
+      if (open && searchInput) {
+        setTimeout(() => searchInput.focus(), 40);
+      }
+    };
+
+    menuToggle?.addEventListener('click', () => {
+      setSearchOpen(false);
+      setMenuOpen(menuDrawer?.classList.contains('hidden'));
+    });
+    menuClose?.addEventListener('click', () => setMenuOpen(false));
+    menuBackdrop?.addEventListener('click', () => setMenuOpen(false));
+
+    searchToggle?.addEventListener('click', () => {
+      setMenuOpen(false);
+      setSearchOpen(searchPanel?.classList.contains('hidden'));
+    });
+    searchClose?.addEventListener('click', () => setSearchOpen(false));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    });
+  })();
+</script>
+
 
