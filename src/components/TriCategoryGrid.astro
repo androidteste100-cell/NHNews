@@ -156,18 +156,18 @@ const columns = [
     nome: 'ECONOMIA',
     slug: 'economia',
     href: '/categoria/economia',
-    corText: 'text-[#059669]',
-    corTextHover: 'hover:text-[#047857]',
-    corBorder: 'border-[#059669]',
+    corText: 'text-[#C2410C]',
+    corTextHover: 'hover:text-[#9A3412]',
+    corBorder: 'border-[#C2410C]',
     items: economiaItems,
   },
   {
     nome: 'ESPORTE',
     slug: 'esporte',
     href: '/categoria/esporte',
-    corText: 'text-[#16A34A]',
-    corTextHover: 'hover:text-[#15803D]',
-    corBorder: 'border-[#16A34A]',
+    corText: 'text-[#15803D]',
+    corTextHover: 'hover:text-[#166534]',
+    corBorder: 'border-[#15803D]',
     items: esporteItems,
   },
   {
@@ -192,16 +192,16 @@ const columns = [
       const secundarios = col.items.slice(1);
 
       return (
-        <div class={`flex flex-col h-full ${colIdx > 0 ? 'pt-6 md:pt-0' : ''}`}>
-          {/* Cabeçalho da Coluna com o marcador » no estilo exato da imagem */}
-          <div class="border-b border-slate-100 md:border-b-2 md:border-neutral-200 pb-2 mb-4 h-10 flex items-center justify-between">
+        <div class={`flex flex-col h-full min-w-0 ${colIdx > 0 ? 'pt-6 md:pt-0' : ''}`}>
+          {/* Cabeçalho da Coluna com o marcador » */}
+          <div class="border-b border-slate-100 md:border-b-2 md:border-neutral-200 pb-2 mb-4 h-10 shrink-0 flex items-center justify-between">
             <a 
               href={col.href} 
               class={`inline-flex items-center gap-1.5 ${col.corText} ${col.corTextHover} transition-colors group`}
               title={`Ver mais notícias de ${col.nome}`}
             >
               <span class="text-xl sm:text-2xl font-black leading-none group-hover:translate-x-0.5 transition-transform">»</span>
-              <h3 class="text-lg sm:text-xl font-black tracking-tight uppercase">
+              <h3 class="text-lg sm:text-xl font-black tracking-tight uppercase leading-none">
                 {col.nome}
               </h3>
             </a>
@@ -210,7 +210,7 @@ const columns = [
             </a>
           </div>
 
-          {/* Card Principal de Destaque da Coluna */}
+          {/* Card Principal de Destaque da Coluna (altura mínima padronizada no desktop para alinhar as 3 colunas) */}
           {destaque && (
             <article class="group mb-4 sm:mb-5 flex flex-col">
               <a 
@@ -230,14 +230,14 @@ const columns = [
                 />
               </a>
 
-              <div class="mt-2.5 flex flex-col">
-                <span class="text-[11px] font-bold sm:font-extrabold uppercase tracking-wider text-slate-500 sm:text-neutral-800 block mb-1">
+              <div class="mt-2.5 flex flex-col md:min-h-[96px]">
+                <span class="text-[11px] font-bold sm:font-extrabold uppercase tracking-wider text-slate-500 sm:text-neutral-800 block mb-1 truncate">
                   {destaque.chapeu || 'DESTAQUE'}
                 </span>
-                <h4 class="text-[16px] sm:text-[17px] font-bold leading-snug">
+                <h4 class="text-[16px] sm:text-[17px] font-bold leading-snug line-clamp-3">
                   <a 
                     href={`/noticia/${destaque.slug}`} 
-                    class={`${col.corText} ${col.corTextHover} hover:underline transition-colors block line-clamp-3`}
+                    class={`${col.corText} ${col.corTextHover} hover:underline transition-colors`}
                   >
                     {destaque.titulo}
                   </a>
@@ -246,13 +246,13 @@ const columns = [
             </article>
           )}
 
-          {/* Lista de Notícias Secundárias Horizontais (Miniatura à direita no Mobile / esquerda no Desktop) */}
-          <div class="flex-1 flex flex-col justify-start divide-y divide-slate-100 md:divide-y-0 md:space-y-4 pt-1 md:pt-3.5 md:border-t md:border-neutral-100">
+          {/* Lista de Notícias Secundárias Horizontais (linhas alinhadas entre as 3 colunas no desktop) */}
+          <div class="flex-1 flex flex-col justify-start divide-y divide-slate-100 md:divide-y-0 md:space-y-4 pt-1 md:pt-4 md:border-t md:border-neutral-200/70">
             {secundarios.map((item) => (
-              <article class="group flex flex-row-reverse md:flex-row items-start gap-3 py-3 md:py-0">
+              <article class="group flex flex-row-reverse md:flex-row items-start gap-3 py-3 md:py-0 md:min-h-[82px]">
                 <a 
                   href={`/noticia/${item.slug}`} 
-                  class="shrink-0 w-[84px] h-[84px] md:w-26 md:h-auto md:aspect-[4/3] overflow-hidden rounded-[16px] md:rounded-lg bg-slate-100 md:border md:border-neutral-200 focus:outline-none block relative self-start"
+                  class="shrink-0 w-[84px] h-[84px] md:w-[104px] md:h-[78px] overflow-hidden rounded-[16px] md:rounded-lg bg-slate-100 md:border md:border-neutral-200 focus:outline-none block relative self-start"
                   aria-label={`Ler notícia: ${item.titulo}`}
                 >
                   <img 
@@ -268,13 +268,13 @@ const columns = [
                 </a>
 
                 <div class="min-w-0 flex-1 flex flex-col justify-start">
-                  <span class="text-[10px] sm:text-[11px] font-bold sm:font-extrabold uppercase tracking-wide text-slate-500 sm:text-neutral-600 block mb-0.5">
+                  <span class="text-[10px] sm:text-[11px] font-bold sm:font-extrabold uppercase tracking-wide text-slate-500 sm:text-neutral-600 block mb-0.5 truncate">
                     {item.chapeu || 'NOTÍCIA'}
                   </span>
-                  <h5 class="text-[14px] md:text-[13px] font-bold leading-snug">
+                  <h5 class="text-[14px] md:text-[13px] font-bold leading-snug line-clamp-3">
                     <a 
                       href={`/noticia/${item.slug}`} 
-                      class={`${col.corText} ${col.corTextHover} hover:underline transition-colors block line-clamp-3`}
+                      class={`${col.corText} ${col.corTextHover} hover:underline transition-colors`}
                       title={item.titulo}
                     >
                       {item.titulo}

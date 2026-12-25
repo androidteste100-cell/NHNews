@@ -62,14 +62,6 @@ const isAdmin = currentPath.startsWith('/admin');
           <span class="w-2 h-2 rounded-full bg-[#dd3333]"></span>
           <span>Painel Admin</span>
         </a>
-
-        <a 
-          href="/api/download" 
-          download="portal-noticias.zip"
-          class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider shadow-xs transition-colors flex items-center gap-1.5"
-        >
-          <span>📦 Baixar ZIP</span>
-        </a>
       </div>
     </div>
 
@@ -87,11 +79,10 @@ const isAdmin = currentPath.startsWith('/admin');
           <Logo variant="stacked" height={54} />
         </div>
         <p class="text-sm text-neutral-400 max-w-md leading-relaxed">
-          Portal de notícias automatizado de última geração com Astro SSR, Supabase e Vercel. 
-          Cobertura em tempo real com integridade de dados, otimização para Core Web Vitals e conformidade total com Google News.
+          O HNEWS ALAGOAS é o seu portal de jornalismo independente com cobertura ágil e responsável dos principais fatos de Maceió, do interior alagoano, do Brasil e do mundo. Informação clara, verificada e atualizada para o leitor.
         </p>
-        <div class="mt-4 font-mono text-[10px] text-neutral-500 uppercase">
-          PUBLICAÇÃO CONTÍNUA VIA SUPABASE & VERCEL SSR EDGE
+        <div class="mt-4 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">
+          Maceió • Interior de Alagoas • Brasil • Mundo
         </div>
       </div>
 
@@ -115,32 +106,22 @@ const isAdmin = currentPath.startsWith('/admin');
       <div>
         <h3 class="text-xs font-bold text-white uppercase tracking-widest mb-4 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-          <span>Transparência & Dados</span>
+          <span>Acesso Rápido</span>
         </h3>
         <ul class="space-y-2 text-xs font-bold uppercase tracking-wider text-neutral-300">
           <li>
+            <a href="/" class="hover:text-[#dd3333] transition-colors">
+              Página Inicial
+            </a>
+          </li>
+          <li>
+            <a href="/busca" class="hover:text-[#dd3333] transition-colors">
+              Buscar no Portal
+            </a>
+          </li>
+          <li>
             <a href="/rss.xml" class="hover:text-[#dd3333] transition-colors flex items-center gap-1.5" target="_blank" rel="noopener noreferrer">
               <span>Feed RSS (Google News)</span>
-            </a>
-          </li>
-          <li>
-            <a href="/sitemap.xml" class="hover:text-[#dd3333] transition-colors" target="_blank" rel="noopener noreferrer">
-              Mapa do Site (XML)
-            </a>
-          </li>
-          <li>
-            <a href="/robots.txt" class="hover:text-[#dd3333] transition-colors" target="_blank" rel="noopener noreferrer">
-              Diretrizes de Rastreio (robots.txt)
-            </a>
-          </li>
-          <li>
-            <a href="https://supabase.com" class="hover:text-[#dd3333] transition-colors" target="_blank" rel="noopener noreferrer">
-              Infraestrutura Supabase
-            </a>
-          </li>
-          <li>
-            <a href="/api/download" download="portal-noticias.zip" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5 font-bold" title="Baixar código-fonte completo em arquivo ZIP">
-              <span>📦 Baixar Projeto (.ZIP)</span>
             </a>
           </li>
         </ul>
@@ -149,11 +130,10 @@ const isAdmin = currentPath.startsWith('/admin');
 
     {/* Linha Final de Copyright */}
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400 font-medium">
-      <p>© {currentYear} Portal de Notícias. Todos os direitos reservados.</p>
-      <div class="flex items-center gap-3 font-mono text-[11px] uppercase">
-        <span class="bg-neutral-800 text-neutral-300 px-3 py-1 rounded-full border border-neutral-700">ASTRO SSR</span>
-        <span class="bg-neutral-800 text-neutral-300 px-3 py-1 rounded-full border border-neutral-700">TAILWIND</span>
-        <span class="bg-neutral-800 text-neutral-300 px-3 py-1 rounded-full border border-neutral-700">SUPABASE</span>
+      <p>© {currentYear} HNEWS ALAGOAS. Todos os direitos reservados.</p>
+      <div class="flex items-center flex-wrap justify-center gap-2 text-[11px] font-semibold uppercase tracking-wide">
+        <span class="bg-neutral-800 text-neutral-300 px-3 py-1 rounded-full border border-neutral-700">Jornalismo Independente</span>
+        <span class="bg-neutral-800 text-neutral-300 px-3 py-1 rounded-full border border-neutral-700">Alagoas</span>
       </div>
     </div>
   </div>
