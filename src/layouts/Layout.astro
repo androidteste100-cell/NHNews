@@ -24,7 +24,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR" class="scroll-smooth overflow-x-clip max-w-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,9 +49,9 @@ const {
       breadcrumbs={breadcrumbs}
     />
   </head>
-  <body class="bg-[#F2F4F7] sm:bg-white text-slate-900 min-h-screen flex flex-col antialiased selection:bg-[#0077B6] selection:text-white font-sans overflow-x-hidden">
+  <body class="bg-[#F2F4F7] sm:bg-white text-slate-900 min-h-screen w-full max-w-full flex flex-col antialiased selection:bg-[#0077B6] selection:text-white font-sans overflow-x-clip">
     <Header />
-    <main class="flex-1 w-full bg-[#F2F4F7] sm:bg-white">
+    <main class="flex-1 w-full max-w-full bg-[#F2F4F7] sm:bg-white overflow-x-clip">
       <slot />
     </main>
     <Footer />

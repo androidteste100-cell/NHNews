@@ -18,12 +18,13 @@ const {
 const textColorRed = '#BA2327';
 const textColorBlue = '#234A75';
 const isOnBlue = theme === 'on-blue';
+const isResponsiveHeight = height === 'responsive';
 ---
 
 {variant === 'stacked' ? (
   <div 
     class={`inline-flex flex-col items-center justify-center select-none bg-transparent ${className}`} 
-    style={{ height: typeof height === 'number' ? `${height}px` : height }}
+    style={isResponsiveHeight ? undefined : { height: typeof height === 'number' ? `${height}px` : height }}
   >
     <svg
       viewBox="0 0 328 216"
@@ -81,8 +82,8 @@ const isOnBlue = theme === 'on-blue';
   </div>
 ) : (
   <div 
-    class={`inline-flex items-center gap-3 select-none bg-transparent ${className}`} 
-    style={{ height: typeof height === 'number' ? `${height}px` : height }}
+    class={`inline-flex items-center select-none bg-transparent ${isOnBlue ? 'gap-1.5 min-[380px]:gap-2 sm:gap-2.5' : 'gap-3'} ${className}`} 
+    style={isResponsiveHeight ? undefined : { height: typeof height === 'number' ? `${height}px` : height }}
   >
     <svg
       viewBox={isOnBlue ? '-8 -8 224 156' : '0 0 208 154'}
@@ -131,10 +132,10 @@ const isOnBlue = theme === 'on-blue';
     </svg>
 
     {isOnBlue ? (
-      <div class="flex items-center gap-2 sm:gap-2.5 leading-none font-['Montserrat',sans-serif]">
-        <span class="text-white font-black text-[18px] sm:text-[22px] tracking-tight">HNEWS</span>
-        <span class="w-px h-5 sm:h-6 bg-white/45" aria-hidden="true"></span>
-        <span class="text-white/95 font-extrabold text-[15px] sm:text-[18px] tracking-[0.04em]">ALAGOAS</span>
+      <div class="flex items-center gap-1.5 min-[380px]:gap-2 sm:gap-2.5 leading-none font-['Montserrat',sans-serif] whitespace-nowrap">
+        <span class="text-white font-black text-[14px] min-[380px]:text-[16px] sm:text-[22px] tracking-tight">HNEWS</span>
+        <span class="w-px h-4 sm:h-6 bg-white/45 shrink-0" aria-hidden="true"></span>
+        <span class="text-white/95 font-extrabold text-[12px] min-[380px]:text-[13.5px] sm:text-[18px] tracking-[0.03em] sm:tracking-[0.04em]">ALAGOAS</span>
       </div>
     ) : (
       <div class="flex flex-col leading-none">

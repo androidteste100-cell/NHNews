@@ -129,7 +129,7 @@ const breadcrumbs = [
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
       
       <!-- Corpo Principal do Artigo (8 colunas) -->
-      <article class="lg:col-span-8 bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl p-5 sm:p-8 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs">
+      <article class="lg:col-span-8 min-w-0 bg-white sm:border sm:border-neutral-200 rounded-[28px] sm:rounded-2xl p-5 sm:p-8 shadow-[0_1px_4px_rgba(15,23,42,0.05)] sm:shadow-xs">
         
         <!-- Cabeçalho do Artigo -->
         <header class="mb-6 sm:mb-8">
@@ -191,7 +191,7 @@ const breadcrumbs = [
 
         <!-- Conteúdo do Artigo Sanitizado com Anúncios Injetados -->
         <div 
-          class="prose prose-neutral max-w-none text-base leading-relaxed text-neutral-800 [&>p]:mb-6 [&>h2]:text-xl [&>h2]:font-bold [&>h2]:mt-8 [&>h2]:mb-3 [&>blockquote]:border-l-4 [&>blockquote]:border-[#dd3333] [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-neutral-700"
+          class="prose prose-neutral max-w-full min-w-0 overflow-x-hidden break-words text-base leading-relaxed text-neutral-800 [&>p]:mb-6 [&>h2]:text-xl [&>h2]:font-bold [&>h2]:mt-8 [&>h2]:mb-3 [&>blockquote]:border-l-4 [&>blockquote]:border-[#dd3333] [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-neutral-700 [&_img]:max-w-full [&_img]:h-auto [&_iframe]:max-w-full [&_video]:max-w-full [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:overflow-x-auto [&_table]:max-w-full [&_a]:break-words"
           set:html={finalHtml}
         />
 
@@ -208,7 +208,7 @@ const breadcrumbs = [
       </article>
 
       <!-- Coluna Lateral (4 colunas) -->
-      <aside class="lg:col-span-4 space-y-6" aria-label="Publicidade e Notícias Relacionadas">
+      <aside class="lg:col-span-4 min-w-0 space-y-6" aria-label="Publicidade e Notícias Relacionadas">
         
         <!-- Banner de Sidebar Bento -->
         <div class="sticky top-6 space-y-5 sm:space-y-6">
