@@ -150,7 +150,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       conteudo: conteudo.trim(),
       categoria: categoria.trim(),
       imagem: imagem.trim(),
-      autor: autor?.trim() || 'Redação',
+      autor: autor?.trim() || 'HNews',
       publicado: publicado !== undefined ? Boolean(publicado) : true,
     };
 
@@ -218,7 +218,7 @@ export const PUT: APIRoute = async ({ request, cookies }) => {
       conteudo: conteudo?.trim() || '',
       categoria: categoria?.trim() || 'Geral',
       imagem: imagem?.trim() || '',
-      autor: autor?.trim() || 'Redação',
+      autor: autor?.trim() || 'HNews',
       publicado: publicado !== undefined ? Boolean(publicado) : true,
     };
 

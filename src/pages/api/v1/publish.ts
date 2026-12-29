@@ -185,7 +185,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     const rawRegion = String(body.region || body.regiao || '').trim().toLowerCase();
     const rawCityName = String(body.city_name || body.cityName || body.cidade || '').trim();
     const rawCitySlug = String(body.city_slug || body.citySlug || '').trim().toLowerCase();
-    const autor = String(body.autor || body.author || 'Redação Automática').trim() || 'Redação Automática';
+    const autor = String(body.autor || body.author || 'HNews').trim() || 'HNews';
     const imagem = String(body.imagem || body.image || body.imageUrl || '').trim();
     const requestedSlug = String(body.slug || '').trim();
     const sourceUrl = String(body.fonte_url || body.source_url || '').trim();

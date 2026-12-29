@@ -33,11 +33,11 @@ const sanitizedContent = sanitizeArticleHtml(noticia.conteudo || '');
 // Campos com fallbacks seguros para evitar exceções em tempo de execução
 const safeTitulo = noticia.titulo?.trim() || 'Notícia em Atualização';
 const safeResumo = noticia.resumo?.trim() || '';
-const safeAutor = noticia.autor?.trim() || 'Redação';
+const safeAutor = 'HNews';
 const safeCategoria = noticia.categoria?.trim() || 'Geral';
 const catStyle = getCategoryStyle(safeCategoria, safeTitulo);
 const safeImagem = noticia.imagem?.trim() || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=1200&auto=format&fit=crop';
-const autorInitial = (safeAutor.charAt(0) || 'R').toUpperCase();
+const autorInitial = 'H';
 
 // 3. Substituição segura dos slots de anúncio (<!-- AD_SLOT_1 -->, <!-- AD_SLOT_2 -->, <!-- AD_SLOT_FOOTER -->)
 // Alturas mínimas obrigatórias para mitigar CLS: min-h-[250px] para in-article e min-h-[90px] para footer
@@ -168,8 +168,8 @@ const breadcrumbs = [
                 {autorInitial}
               </div>
               <div>
-                <span class="font-bold text-neutral-900 block uppercase text-[11px]">{safeAutor}</span>
-                <span class="text-[10px] text-neutral-400">REDAÇÃO ESPECIAL</span>
+                <span class="font-bold text-neutral-900 block text-[11px]">{safeAutor}</span>
+                <span class="text-[10px] text-neutral-400">PORTAL DE NOTÍCIAS</span>
               </div>
             </div>
           </div>

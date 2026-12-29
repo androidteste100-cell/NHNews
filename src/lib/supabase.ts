@@ -1016,7 +1016,7 @@ export async function createNoticia(
       city_name: payload.city_name || null,
       city_slug: payload.city_slug || null,
       imagem: payload.imagem,
-      autor: payload.autor || 'Redação',
+      autor: payload.autor || 'HNews',
       publicado: payload.publicado ?? true,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -1037,7 +1037,7 @@ export async function createNoticia(
       ...(payload.city_name ? { city_name: payload.city_name } : {}),
       ...(payload.city_slug ? { city_slug: payload.city_slug } : {}),
       imagem: payload.imagem,
-      autor: payload.autor || 'Redação',
+      autor: payload.autor || 'HNews',
       publicado: payload.publicado ?? true,
     };
 

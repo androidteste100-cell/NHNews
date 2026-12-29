@@ -44,13 +44,13 @@ if (isNotFound) {
 // Dados do artigo quando em modo matéria
 const safeTitulo = noticia?.titulo?.trim() || 'Notícia em Atualização';
 const safeResumo = noticia?.resumo?.trim() || '';
-const safeAutor = noticia?.autor?.trim() || 'Redação';
+const safeAutor = 'HNews';
 const safeCategoria = noticia?.categoria?.trim() || 'Geral';
 const catStyle = getCategoryStyle(safeCategoria, safeTitulo);
 const safeImagem =
   noticia?.imagem?.trim() ||
   'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=1200&auto=format&fit=crop';
-const autorInitial = (safeAutor.charAt(0) || 'R').toUpperCase();
+const autorInitial = 'H';
 
 const articleRegion = noticia?.region ? getRegionBySlug(noticia.region) : undefined;
 const articleCitySlug = noticia?.city_slug?.trim() || '';
@@ -320,8 +320,8 @@ const pageDescription = matchedRegion
                   {autorInitial}
                 </div>
                 <div>
-                  <span class="font-bold text-neutral-900 block uppercase text-[11px]">{safeAutor}</span>
-                  <span class="text-[10px] text-neutral-400">REDAÇÃO ESPECIAL</span>
+                  <span class="font-bold text-neutral-900 block text-[11px]">{safeAutor}</span>
+                  <span class="text-[10px] text-neutral-400">PORTAL DE NOTÍCIAS</span>
                 </div>
               </div>
             </div>
