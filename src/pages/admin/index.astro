@@ -69,6 +69,41 @@ const categorias = Array.from(new Set(noticias.map((n) => n.categoria).filter(Bo
 
 const hasSupabase = isSupabaseConnected();
 const tableMissing = isSupabaseTableMissing();
+
+const ALAGOAS_TIMEZONE = 'America/Maceio';
+
+function parsePublicationDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  let normalized = String(value).trim().replace(' ', 'T');
+  // Se vier sem fuso (timestamp without time zone do Supabase), trata como UTC
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(normalized)) {
+    normalized += 'Z';
+  }
+  const date = new Date(normalized);
+  return isNaN(date.getTime()) ? null : date;
+}
+
+function formatPublicationDate(value: string | null | undefined): string {
+  const date = parsePublicationDate(value);
+  if (!date) return '--/--/----';
+  return date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: ALAGOAS_TIMEZONE,
+  });
+}
+
+function formatPublicationTime(value: string | null | undefined): string {
+  const date = parsePublicationDate(value);
+  if (!date) return '--:--';
+  return date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: ALAGOAS_TIMEZONE,
+  });
+}
 ---
 
 <Layout
@@ -454,11 +489,11 @@ const tableMissing = isSupabaseTableMissing();
                     </td>
                     <td class="py-3 px-4 text-gray-500 dark:text-neutral-400 font-mono text-[11px] whitespace-nowrap">
                       <div class="font-bold text-neutral-900 dark:text-neutral-200">
-                        {new Date(item.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        {formatPublicationDate(item.created_at)}
                       </div>
-                      <div class="text-[10px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1 mt-0.5 font-sans font-medium">
+                      <div class="text-[10px] text-neutral-400 dark:text-neutral-500 flex items-center gap-1 mt-0.5 font-sans font-medium" title="Horário de Maceió/Alagoas (UTC-3)">
                         <span>⏰</span>
-                        <span>{new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>{formatPublicationTime(item.created_at)}</span>
                       </div>
                     </td>
                     <td class="py-3 px-4 text-center whitespace-nowrap">
