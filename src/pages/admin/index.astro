@@ -230,6 +230,29 @@ const tableMissing = isSupabaseTableMissing();
           </button>
         </div>
 
+        {/* Informações Técnicas e Descrição da Plataforma (visíveis apenas no Painel Administrativo) */}
+        <section class="bg-white dark:bg-neutral-900 border-2 border-black dark:border-neutral-700 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-3xl">
+            <h2 class="text-[11px] font-black uppercase tracking-wider text-neutral-950 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0077B6] inline-block"></span>
+              <span>Descrição &amp; Infraestrutura do Portal</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+              Portal de notícias automatizado de última geração com Astro SSR, Supabase e Vercel.
+              Cobertura em tempo real com integridade de dados, otimização para Core Web Vitals e conformidade total com Google News.
+            </p>
+            <div class="font-mono text-[10px] sm:text-[11px] font-bold tracking-wide text-neutral-500 dark:text-neutral-400 uppercase">
+              PUBLICAÇÃO CONTÍNUA VIA SUPABASE &amp; VERCEL SSR EDGE
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase shrink-0">
+            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">ASTRO SSR</span>
+            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">TAILWIND</span>
+            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">SUPABASE</span>
+          </div>
+        </section>
+
         {/* =========================================================================
             BENTO METRIC CARDS (Estatísticas Rápidas)
         ========================================================================= */}
@@ -491,25 +514,6 @@ const tableMissing = isSupabaseTableMissing();
             Nenhuma notícia encontrada com os filtros selecionados.
           </div>
         </div>
-
-        {/* Informações Técnicas da Plataforma (visíveis apenas no Painel Administrativo) */}
-        <section class="mt-6 bg-white dark:bg-neutral-900 border-2 border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1.5 max-w-3xl">
-            <p class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-              Portal de notícias automatizado de última geração com Astro SSR, Supabase e Vercel.
-              Cobertura em tempo real com integridade de dados, otimização para Core Web Vitals e conformidade total com Google News.
-            </p>
-            <div class="font-mono text-[10px] sm:text-[11px] font-bold tracking-wide text-neutral-500 dark:text-neutral-400 uppercase">
-              PUBLICAÇÃO CONTÍNUA VIA SUPABASE &amp; VERCEL SSR EDGE
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase shrink-0">
-            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">ASTRO SSR</span>
-            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">TAILWIND</span>
-            <span class="bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-200 px-3 py-1.5 rounded-full border border-neutral-700">SUPABASE</span>
-          </div>
-        </section>
 
       </div>
 

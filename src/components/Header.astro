@@ -2,21 +2,22 @@
 import AdBanner from './AdBanner.astro';
 import Logo from './Logo.astro';
 import { OFFICIAL_CATEGORIES } from '../lib/categories';
+import { REGIONS, FEATURED_CITIES } from '../data/regions';
 
-const navCategories = [
+const navRegions = [
   { name: 'Início', shortName: 'Início', href: '/', slug: '' },
-  ...OFFICIAL_CATEGORIES.map((cat) => ({
-    name: cat.name,
-    shortName: cat.slug === 'cultura-lazer-variedades' ? 'Cultura' : cat.name,
-    href: `/categoria/${cat.slug}`,
-    slug: cat.slug,
+  ...REGIONS.map((reg) => ({
+    name: reg.name,
+    shortName: reg.shortName,
+    href: `/alagoas/${reg.slug}`,
+    slug: reg.slug,
   })),
 ];
 
 const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => {
   if (href === '/') return currentPath === '/';
-  return currentPath.startsWith(href);
+  return currentPath === href || currentPath.startsWith(`${href}/`);
 };
 ---
 
@@ -106,31 +107,62 @@ const isCurrent = (href: string) => {
   </div>
 
   {/* =========================================================================
-      FAIXA 2: MENU DE EDITORIAS EM FUNDO BRANCO (FIXO AO ROLAR)
-      Tipografia limpa em caixa alta escura sobre branco, fiel à referência
+      FAIXA 2: MENU PRINCIPAL DE REGIÕES EM FUNDO BRANCO (FIXO AO ROLAR)
+      Usa o array centralizado REGIONS de src/data/regions.ts
   ========================================================================= */}
   <div class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
     <div class="max-w-7xl mx-auto px-3 sm:px-8">
       <nav
         class="flex items-center justify-start lg:justify-center gap-5 sm:gap-6 xl:gap-8 overflow-x-auto scrollbar-none h-[44px] sm:h-[46px]"
-        aria-label="Menu de Editorias"
+        aria-label="Menu de Regiões de Alagoas"
       >
-        {navCategories.map((cat) => {
-          const active = isCurrent(cat.href);
+        {navRegions.map((reg) => {
+          const active = isCurrent(reg.href);
           return (
             <a
-              href={cat.href}
+              href={reg.href}
               class={`inline-flex items-center h-full text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 ${
                 active
                   ? 'border-[#0077B6] text-[#0077B6]'
                   : 'border-transparent text-slate-900 hover:text-[#0077B6]'
               }`}
             >
-              {cat.shortName}
+              <span class="xl:hidden">{reg.shortName}</span>
+              <span class="hidden xl:inline">{reg.name}</span>
             </a>
           );
         })}
       </nav>
+    </div>
+
+    {/* Barra horizontal rolável de links rápidos para as cidades-polo */}
+    <div class="w-full bg-slate-50 border-t border-slate-100">
+      <div class="max-w-7xl mx-auto px-3 sm:px-8">
+        <nav
+          class="flex items-center justify-start lg:justify-center gap-2 overflow-x-auto scrollbar-none h-[38px]"
+          aria-label="Cidades em Destaque"
+        >
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap shrink-0 mr-1">
+            Cidades:
+          </span>
+          {FEATURED_CITIES.map((city) => {
+            const cityHref = `/cidade/${city.slug}`;
+            const active = isCurrent(cityHref);
+            return (
+              <a
+                href={cityHref}
+                class={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  active
+                    ? 'bg-[#0077B6] text-white'
+                    : 'text-slate-700 hover:bg-[#0077B6]/10 hover:text-[#0077B6]'
+                }`}
+              >
+                {city.name}
+              </a>
+            );
+          })}
+        </nav>
+      </div>
     </div>
   </div>
 
@@ -185,7 +217,7 @@ const isCurrent = (href: string) => {
         </form>
       </div>
 
-      <nav class="flex-1 px-3 py-3 space-y-0.5" aria-label="Todas as editorias">
+      <nav class="flex-1 px-3 py-3 space-y-0.5" aria-label="Menu de navegação regional e editorias">
         <a
           href="/"
           class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${
@@ -197,6 +229,47 @@ const isCurrent = (href: string) => {
         </a>
 
         <div class="pt-3 pb-1 px-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          Regiões de Alagoas
+        </div>
+
+        {REGIONS.map((reg) => {
+          const active = isCurrent(`/alagoas/${reg.slug}`);
+          return (
+            <a
+              href={`/alagoas/${reg.slug}`}
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                active ? 'bg-[#0077B6]/10 text-[#0077B6] font-bold' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>{reg.name}</span>
+              <span class="text-slate-300">›</span>
+            </a>
+          );
+        })}
+
+        <div class="pt-3 pb-1.5 px-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          Cidades em Destaque
+        </div>
+
+        <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+          {FEATURED_CITIES.map((city) => {
+            const active = isCurrent(`/cidade/${city.slug}`);
+            return (
+              <a
+                href={`/cidade/${city.slug}`}
+                class={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#0077B6] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-[#0077B6]/10 hover:text-[#0077B6]'
+                }`}
+              >
+                {city.name}
+              </a>
+            );
+          })}
+        </div>
+
+        <div class="pt-3 pb-1 px-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
           Editorias
         </div>
 
@@ -205,7 +278,7 @@ const isCurrent = (href: string) => {
           return (
             <a
               href={`/categoria/${cat.slug}`}
-              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              class={`flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors ${
                 active ? 'bg-[#0077B6]/10 text-[#0077B6] font-bold' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >

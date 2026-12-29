@@ -1,3 +1,5 @@
+import type { RegionSlug } from '../data/regions';
+
 export type Json =
   | string
   | number
@@ -48,6 +50,9 @@ export interface Database {
           conteudo: string;
           categoria: string;
           category_slug?: CategorySlug;
+          region?: RegionSlug | string | null;
+          city_name?: string | null;
+          city_slug?: string | null;
           imagem: string;
           autor: string;
           publicado: boolean;
@@ -62,6 +67,9 @@ export interface Database {
           conteudo: string;
           categoria: string;
           category_slug?: CategorySlug;
+          region?: RegionSlug | string | null;
+          city_name?: string | null;
+          city_slug?: string | null;
           imagem: string;
           autor?: string;
           publicado?: boolean;
@@ -76,6 +84,9 @@ export interface Database {
           conteudo?: string;
           categoria?: string;
           category_slug?: CategorySlug;
+          region?: RegionSlug | string | null;
+          city_name?: string | null;
+          city_slug?: string | null;
           imagem?: string;
           autor?: string;
           publicado?: boolean;
@@ -101,6 +112,9 @@ export type NoticiaListItem = Pick<
   'id' | 'titulo' | 'slug' | 'resumo' | 'categoria' | 'imagem' | 'created_at' | 'autor'
 > & {
   category_slug?: CategorySlug;
+  region?: RegionSlug | string | null;
+  city_name?: string | null;
+  city_slug?: string | null;
 };
 
 export type NoticiaDetail = Pick<
@@ -108,6 +122,9 @@ export type NoticiaDetail = Pick<
   'id' | 'titulo' | 'slug' | 'resumo' | 'conteudo' | 'categoria' | 'imagem' | 'created_at' | 'autor'
 > & {
   category_slug?: CategorySlug;
+  region?: RegionSlug | string | null;
+  city_name?: string | null;
+  city_slug?: string | null;
 };
 
 export type NoticiaInsert = Database['public']['Tables']['noticias']['Insert'];

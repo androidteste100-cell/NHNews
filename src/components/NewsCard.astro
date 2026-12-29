@@ -1,6 +1,7 @@
 ---
 import type { NoticiaListItem } from '../types/database.types';
 import { getCategoryStyle } from '../lib/categories';
+import { getCityBySlug, slugifyCity } from '../data/regions';
 
 export interface Props {
   noticia: NoticiaListItem;
@@ -32,6 +33,13 @@ const safeImage = (noticia.imagem && noticia.imagem.trim()) || DEFAULT_IMAGE;
 
 // Categoria normalizada e estilo temático específico
 const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
+
+// Badge discreta da cidade (se presente no registro do Supabase)
+const rawCitySlug = noticia.city_slug ? noticia.city_slug.trim().toLowerCase() : '';
+const rawCityName = noticia.city_name ? noticia.city_name.trim() : '';
+const citySlug = rawCitySlug || (rawCityName ? slugifyCity(rawCityName) : '');
+const cityName = rawCityName || (citySlug ? getCityBySlug(citySlug)?.name || '' : '');
+const hasCityBadge = Boolean(cityName && citySlug);
 ---
 
 {/* =========================================================================
@@ -67,6 +75,14 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
           >
             {catStyle.name}
           </a>
+          {hasCityBadge && (
+            <a
+              href={`/cidade/${citySlug}`}
+              class="inline-flex items-center rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 sm:py-1 backdrop-blur-xs border border-white/25 transition-colors"
+            >
+              {cityName}
+            </a>
+          )}
         </div>
 
         <h2 class="text-[21px] sm:text-2xl lg:text-3xl font-bold leading-[1.22] text-white tracking-tight group-hover:underline" style="text-wrap: balance;">
@@ -122,14 +138,32 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
 
     <div class="flex-1 min-w-0 flex flex-col justify-between min-h-[92px] sm:min-h-0 sm:h-full">
       <div>
-        <div class="flex items-center gap-1.5 sm:hidden mb-1">
+        <div class="flex items-center gap-1.5 sm:hidden mb-1 flex-wrap">
           <a href={`/categoria/${catStyle.slug}`} class={`text-[11px] font-bold ${catStyle.text} tracking-tight truncate`}>
             {catStyle.name}
           </a>
+          {hasCityBadge && (
+            <a
+              href={`/cidade/${citySlug}`}
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 hover:bg-[#0077B6]/10 text-slate-600 hover:text-[#0077B6] text-[10px] font-semibold transition-colors truncate max-w-[130px]"
+            >
+              {cityName}
+            </a>
+          )}
         </div>
-        <a href={`/categoria/${catStyle.slug}`} class={`hidden sm:inline-block text-[10px] font-bold ${catStyle.text} ${catStyle.hoverText} uppercase tracking-wider mb-1`}>
-          {catStyle.name}
-        </a>
+        <div class="hidden sm:flex items-center gap-1.5 mb-1 flex-wrap">
+          <a href={`/categoria/${catStyle.slug}`} class={`text-[10px] font-bold ${catStyle.text} ${catStyle.hoverText} uppercase tracking-wider`}>
+            {catStyle.name}
+          </a>
+          {hasCityBadge && (
+            <a
+              href={`/cidade/${citySlug}`}
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 hover:bg-[#0077B6]/10 text-slate-600 hover:text-[#0077B6] text-[10px] font-semibold transition-colors truncate max-w-[140px]"
+            >
+              {cityName}
+            </a>
+          )}
+        </div>
         <h3 class={`text-[15px] sm:text-base font-bold text-slate-900 line-clamp-3 leading-[1.32] sm:leading-snug ${catStyle.hoverText} transition-colors`}>
           <a href={`/noticia/${safeSlug}`} class="focus:outline-none">
             {safeTitle}
@@ -159,10 +193,18 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
       </span>
     )}
     <div class="flex-1 min-w-0 sm:order-3">
-      <div class="flex items-center gap-1.5 mb-0.5">
+      <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
         <a href={`/categoria/${catStyle.slug}`} class={`text-[11px] sm:text-[10px] font-bold ${catStyle.text} ${catStyle.hoverText} sm:uppercase sm:tracking-wider inline-block`}>
           {catStyle.name}
         </a>
+        {hasCityBadge && (
+          <a
+            href={`/cidade/${citySlug}`}
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 hover:bg-[#0077B6]/10 text-slate-600 hover:text-[#0077B6] text-[10px] font-semibold transition-colors truncate max-w-[120px]"
+          >
+            {cityName}
+          </a>
+        )}
       </div>
       <h4 class={`text-[14px] sm:text-sm font-bold text-slate-900 line-clamp-2 leading-[1.32] sm:leading-snug ${catStyle.hoverText} transition-colors`}>
         <a href={`/noticia/${safeSlug}`} class="focus:outline-none">
@@ -208,10 +250,18 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
     </a>
     <div class="flex-1 min-w-0 flex flex-col justify-between min-h-[88px] sm:min-h-0">
       <div>
-        <div class="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
+        <div class="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5 flex-wrap">
           <a href={`/categoria/${catStyle.slug}`} class={`text-[11px] sm:text-xs font-bold ${catStyle.text} ${catStyle.hoverText} sm:uppercase sm:tracking-wide`}>
             {catStyle.name}
           </a>
+          {hasCityBadge && (
+            <a
+              href={`/cidade/${citySlug}`}
+              class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 hover:bg-[#0077B6]/10 text-slate-600 hover:text-[#0077B6] text-[10px] font-semibold transition-colors truncate max-w-[140px]"
+            >
+              {cityName}
+            </a>
+          )}
           <span class="hidden sm:inline text-neutral-300">•</span>
           <span class="hidden sm:inline text-[11px] text-neutral-500 font-medium">
             {noticia.autor || 'Redação'}
@@ -276,9 +326,19 @@ const catStyle = getCategoryStyle(noticia.categoria, noticia.titulo);
       </a>
       <div class={mobileLayout === 'row' ? 'flex-1 min-w-0 flex flex-col justify-between min-h-[92px] sm:min-h-0 sm:p-5' : 'p-4 sm:p-5'}>
         <div>
-          <a href={`/categoria/${catStyle.slug}`} class={`${catStyle.text} ${catStyle.hoverText} text-[11px] sm:text-xs font-bold sm:uppercase sm:tracking-wide mb-1 sm:mb-1.5 inline-block`}>
-            {catStyle.name}
-          </a>
+          <div class="flex items-center gap-1.5 mb-1 sm:mb-1.5 flex-wrap">
+            <a href={`/categoria/${catStyle.slug}`} class={`${catStyle.text} ${catStyle.hoverText} text-[11px] sm:text-xs font-bold sm:uppercase sm:tracking-wide inline-block`}>
+              {catStyle.name}
+            </a>
+            {hasCityBadge && (
+              <a
+                href={`/cidade/${citySlug}`}
+                class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 hover:bg-[#0077B6]/10 text-slate-600 hover:text-[#0077B6] text-[10px] font-semibold transition-colors truncate max-w-[140px]"
+              >
+                {cityName}
+              </a>
+            )}
+          </div>
           <h3 class={`${mobileLayout === 'row' ? 'text-[15px] line-clamp-3' : 'text-[17px] line-clamp-2'} sm:text-lg font-bold leading-[1.3] sm:leading-snug text-slate-900 ${catStyle.hoverText} transition-colors sm:line-clamp-2`}>
             <a href={`/noticia/${safeSlug}`} class="focus:outline-none">
               {safeTitle}

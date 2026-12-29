@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { createNoticia } from '../../../lib/supabase';
 import type { NoticiaInsert } from '../../../types/database.types';
 import { getCategoryStyle, OFFICIAL_CATEGORIES } from '../../../lib/categories';
+import { getRegionBySlug, isValidRegionSlug, slugifyCity } from '../../../data/regions';
 
 export const prerender = false;
 
@@ -107,6 +108,9 @@ export const GET: APIRoute = async () => {
       resumo: 'Linha fina / Lead (Obrigatório, min 20 caracteres)',
       conteudo: '<p>Corpo da matéria... (min 700 caracteres e 150 palavras)</p><p><strong>Fonte:</strong> Nome da Fonte</p>',
       categoria: 'Polícia | Maceió | Interior | Brasil | Política | Economia | Esporte | Mundo | Cultura, Lazer & Variedades',
+      region: 'maceio-e-regiao-metropolitana | arapiraca-e-agreste | sertao | litoral-norte-e-zona-da-mata | litoral-sul-e-baixo-sao-francisco (Opcional)',
+      city_name: 'Nome oficial da cidade, ex: Santana do Ipanema (Opcional)',
+      city_slug: 'slug-da-cidade, ex: santana-do-ipanema (Opcional)',
       imagem: 'https://exemplo.com/foto.jpg (Opcional)',
       autor: 'Nome do Autor ou Redação (Opcional)',
       slug: 'slug-customizado (Opcional)',
@@ -178,6 +182,9 @@ export const POST: APIRoute = async ({ request, url }) => {
     const resumo = String(body.resumo || body.summary || body.description || '').trim();
     const conteudo = String(body.conteudo || body.content || body.article || '').trim();
     const rawCategoria = String(body.categoria || body.category || body.tag || '').trim();
+    const rawRegion = String(body.region || body.regiao || '').trim().toLowerCase();
+    const rawCityName = String(body.city_name || body.cityName || body.cidade || '').trim();
+    const rawCitySlug = String(body.city_slug || body.citySlug || '').trim().toLowerCase();
     const autor = String(body.autor || body.author || 'Redação Automática').trim() || 'Redação Automática';
     const imagem = String(body.imagem || body.image || body.imageUrl || '').trim();
     const requestedSlug = String(body.slug || '').trim();
@@ -230,6 +237,14 @@ export const POST: APIRoute = async ({ request, url }) => {
     const catNorm = catStyle.name;
     const catSlug = catStyle.slug;
 
+    const normalizedRegion = isValidRegionSlug(rawRegion)
+      ? getRegionBySlug(rawRegion)?.slug || null
+      : (rawRegion || null);
+    const normalizedCityName = rawCityName || null;
+    const normalizedCitySlug = rawCitySlug
+      ? slugifyCity(rawCitySlug)
+      : (normalizedCityName ? slugifyCity(normalizedCityName) : null);
+
     let finalImagem = imagem;
     if (!/^https?:\/\//i.test(finalImagem)) {
       finalImagem = DEFAULT_IMAGES[catSlug] || DEFAULT_IMAGES.geral;
@@ -247,6 +262,9 @@ export const POST: APIRoute = async ({ request, url }) => {
       conteudo,
       categoria: catNorm,
       category_slug: catSlug,
+      ...(normalizedRegion ? { region: normalizedRegion } : {}),
+      ...(normalizedCityName ? { city_name: normalizedCityName } : {}),
+      ...(normalizedCitySlug ? { city_slug: normalizedCitySlug } : {}),
       imagem: finalImagem,
       autor,
       publicado,
@@ -272,9 +290,12 @@ export const POST: APIRoute = async ({ request, url }) => {
         titulo: result.data.titulo,
         slug: result.data.slug,
         categoria: result.data.categoria,
+        region: result.data.region || null,
+        city_name: result.data.city_name || null,
+        city_slug: result.data.city_slug || null,
         publicado: result.data.publicado,
         created_at: result.data.created_at,
-        url: `${url.origin}/noticia/${result.data.slug}`,
+        url: `${url.origin}/alagoas/${result.data.slug}`,
       },
     }, 201);
   } catch (err: any) {

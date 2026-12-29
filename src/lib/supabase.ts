@@ -397,8 +397,29 @@ function handleSupabaseQueryError(context: string, error: any) {
 // CONSULTAS OTIMIZADAS DO SUPABASE (Sem select("*"), estritamente tipadas e tratadas)
 // ==============================================================================
 
+const LIST_FIELDS_GEO =
+  'id, titulo, slug, resumo, categoria, category_slug, region, city_name, city_slug, imagem, created_at, autor, publicado';
+const LIST_FIELDS_BASE =
+  'id, titulo, slug, resumo, categoria, imagem, created_at, autor, publicado';
+const DETAIL_FIELDS_GEO =
+  'id, titulo, slug, resumo, conteudo, categoria, category_slug, region, city_name, city_slug, imagem, created_at, autor, publicado';
+const DETAIL_FIELDS_BASE =
+  'id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado';
+
+function isMissingColumnError(error: any): boolean {
+  if (!error) return false;
+  const msg = String(error.message || '');
+  return (
+    error.code === '42703' ||
+    msg.includes('category_slug') ||
+    msg.includes('region') ||
+    msg.includes('city_name') ||
+    msg.includes('city_slug')
+  );
+}
+
 /**
- * Busca lista das notícias mais recentes com campos específicos.
+ * Busca lista das notícias mais recentes com campos específicos (incluindo região e cidade).
  */
 export async function getRecentNoticias(limit = 12): Promise<NoticiaListItem[]> {
   if (!isConfigured) {
@@ -409,10 +430,21 @@ export async function getRecentNoticias(limit = 12): Promise<NoticiaListItem[]> 
   try {
     let { data, error } = await primaryClient
       .from('noticias')
-      .select('id, titulo, slug, resumo, categoria, imagem, created_at, autor, publicado')
+      .select(LIST_FIELDS_GEO)
       .or('publicado.eq.true,publicado.is.null')
       .order('created_at', { ascending: false })
       .limit(limit);
+
+    if (error && isMissingColumnError(error)) {
+      const retryBase = await primaryClient
+        .from('noticias')
+        .select(LIST_FIELDS_BASE)
+        .or('publicado.eq.true,publicado.is.null')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      data = retryBase.data as any;
+      error = retryBase.error;
+    }
 
     // Se falhou por erro de API key ou permissão, tenta com o outro cliente
     if (error) {
@@ -420,13 +452,24 @@ export async function getRecentNoticias(limit = 12): Promise<NoticiaListItem[]> 
       if (fallbackClient) {
         const retry = await fallbackClient
           .from('noticias')
-          .select('id, titulo, slug, resumo, categoria, imagem, created_at, autor, publicado')
+          .select(LIST_FIELDS_GEO)
           .or('publicado.eq.true,publicado.is.null')
           .order('created_at', { ascending: false })
           .limit(limit);
         if (!retry.error) {
           data = retry.data;
           error = null;
+        } else if (isMissingColumnError(retry.error)) {
+          const retryBase = await fallbackClient
+            .from('noticias')
+            .select(LIST_FIELDS_BASE)
+            .or('publicado.eq.true,publicado.is.null')
+            .order('created_at', { ascending: false })
+            .limit(limit);
+          if (!retryBase.error) {
+            data = retryBase.data as any;
+            error = null;
+          }
         }
       }
     }
@@ -439,7 +482,7 @@ export async function getRecentNoticias(limit = 12): Promise<NoticiaListItem[]> 
     // Sucesso: reseta a flag de ausência de tabela
     isTableMissing = false;
 
-    const items = (data as NoticiaListItem[]) || [];
+    const items = (data as unknown as NoticiaListItem[]) || [];
     if (items.length > 0) return items;
 
     // Se o banco existe e está conectado mas não há notícias publicadas cadastradas ainda
@@ -479,10 +522,21 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
     // 1. Busca exata pelo slug
     let { data, error } = await primaryClient
       .from('noticias')
-      .select('id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado')
+      .select(DETAIL_FIELDS_GEO)
       .eq('slug', cleanSlug)
       .or('publicado.eq.true,publicado.is.null')
       .maybeSingle();
+
+    if (error && isMissingColumnError(error)) {
+      const retryBase = await primaryClient
+        .from('noticias')
+        .select(DETAIL_FIELDS_BASE)
+        .eq('slug', cleanSlug)
+        .or('publicado.eq.true,publicado.is.null')
+        .maybeSingle();
+      data = retryBase.data as any;
+      error = retryBase.error;
+    }
 
     // Fallback para cliente alternativo em caso de falha de credencial/permissão
     if (error) {
@@ -490,7 +544,7 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
       if (fallbackClient) {
         const retry = await fallbackClient
           .from('noticias')
-          .select('id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado')
+          .select(DETAIL_FIELDS_GEO)
           .eq('slug', cleanSlug)
           .or('publicado.eq.true,publicado.is.null')
           .maybeSingle();
@@ -505,12 +559,23 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
     if (!data && !error) {
       const flexQuery = await primaryClient
         .from('noticias')
-        .select('id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado')
+        .select(DETAIL_FIELDS_GEO)
         .ilike('slug', cleanSlug)
         .or('publicado.eq.true,publicado.is.null')
         .maybeSingle();
-      data = flexQuery.data;
-      error = flexQuery.error;
+      if (flexQuery.error && isMissingColumnError(flexQuery.error)) {
+        const flexBase = await primaryClient
+          .from('noticias')
+          .select(DETAIL_FIELDS_BASE)
+          .ilike('slug', cleanSlug)
+          .or('publicado.eq.true,publicado.is.null')
+          .maybeSingle();
+        data = flexBase.data as any;
+        error = flexBase.error;
+      } else {
+        data = flexQuery.data;
+        error = flexQuery.error;
+      }
     }
 
     // 3. Se ainda não encontrar, verifica se foi passado como ID direto ou 'noticia-<uuid>'
@@ -520,7 +585,7 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
       if (uuidRegex.test(possibleId)) {
         const idQuery = await primaryClient
           .from('noticias')
-          .select('id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado')
+          .select(DETAIL_FIELDS_GEO)
           .eq('id', possibleId)
           .maybeSingle();
         data = idQuery.data;
@@ -532,7 +597,7 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
     if (!data && !error) {
       const unpubQuery = await primaryClient
         .from('noticias')
-        .select('id, titulo, slug, resumo, conteudo, categoria, imagem, created_at, autor, publicado')
+        .select(DETAIL_FIELDS_GEO)
         .or(`slug.eq.${cleanSlug},slug.ilike.${cleanSlug}`)
         .maybeSingle();
       if (unpubQuery.data) {
@@ -554,7 +619,7 @@ export async function getNoticiaBySlug(slug: string): Promise<NoticiaDetail | nu
 
     if (data) {
       isTableMissing = false;
-      return data as NoticiaDetail;
+      return data as unknown as NoticiaDetail;
     }
 
     const found = mockNoticiasList.find(
@@ -602,16 +667,16 @@ export async function getNoticiasByCategory(categoriaOrSlug: string, limit = 12)
 
   const primaryClient = getReadClient();
   try {
-    // 1. Tenta consulta exata pela coluna category_slug no Supabase (Diretriz 4)
+    // 1. Tenta consulta exata pela coluna category_slug no Supabase (incluindo region, city_name, city_slug)
     let { data, error } = await primaryClient
       .from('noticias')
-      .select('id, titulo, slug, resumo, categoria, category_slug, imagem, created_at, autor, publicado')
+      .select(LIST_FIELDS_GEO)
       .in('category_slug', matchingSlugs)
       .or('publicado.eq.true,publicado.is.null')
       .order('created_at', { ascending: false })
       .limit(limit);
 
-    // 2. Se a coluna category_slug não existir no Supabase ou não retornar itens, tenta compatibilidade por categoria textual
+    // 2. Se a coluna category_slug/geo não existir no Supabase ou não retornar itens, tenta compatibilidade por categoria textual
     if (error || !data || data.length === 0) {
       const textFilter =
         targetSlug === 'cultura-lazer-variedades'
@@ -620,7 +685,7 @@ export async function getNoticiasByCategory(categoriaOrSlug: string, limit = 12)
 
       const fallbackAttempt = await primaryClient
         .from('noticias')
-        .select('id, titulo, slug, resumo, categoria, imagem, created_at, autor, publicado')
+        .select(LIST_FIELDS_BASE)
         .or(textFilter)
         .or('publicado.eq.true,publicado.is.null')
         .order('created_at', { ascending: false })
@@ -637,7 +702,7 @@ export async function getNoticiasByCategory(categoriaOrSlug: string, limit = 12)
       if (fallbackClient) {
         const retry = await fallbackClient
           .from('noticias')
-          .select('id, titulo, slug, resumo, categoria, category_slug, imagem, created_at, autor, publicado')
+          .select(LIST_FIELDS_GEO)
           .in('category_slug', matchingSlugs)
           .or('publicado.eq.true,publicado.is.null')
           .order('created_at', { ascending: false })
@@ -660,7 +725,7 @@ export async function getNoticiasByCategory(categoriaOrSlug: string, limit = 12)
     }
 
     isTableMissing = false;
-    const items = (data as NoticiaListItem[]) || [];
+    const items = (data as unknown as NoticiaListItem[]) || [];
     return items.map((item) => ({
       ...item,
       category_slug: item.category_slug || targetSlug,
@@ -673,6 +738,112 @@ export async function getNoticiasByCategory(categoriaOrSlug: string, limit = 12)
         return itemSlug === targetSlug && n.publicado;
       })
       .slice(0, limit);
+  }
+}
+
+/**
+ * Busca notícias por região oficial de Alagoas (.eq('region', regionSlug)).
+ */
+export async function getNoticiasByRegion(regionSlug: string, limit = 18): Promise<NoticiaListItem[]> {
+  const cleanSlug = (regionSlug || '').trim().toLowerCase();
+  if (!cleanSlug) return [];
+
+  if (!isConfigured) {
+    return mockNoticiasList
+      .filter((n) => n.publicado && (n.region || '').toLowerCase() === cleanSlug)
+      .slice(0, limit);
+  }
+
+  const primaryClient = getReadClient();
+  try {
+    let { data, error } = await primaryClient
+      .from('noticias')
+      .select(LIST_FIELDS_GEO)
+      .eq('region', cleanSlug)
+      .or('publicado.eq.true,publicado.is.null')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      const fallbackClient = primaryClient === supabaseAdmin ? supabase : (supabaseServiceKey ? supabaseAdmin : null);
+      if (fallbackClient) {
+        const retry = await fallbackClient
+          .from('noticias')
+          .select(LIST_FIELDS_GEO)
+          .eq('region', cleanSlug)
+          .or('publicado.eq.true,publicado.is.null')
+          .order('created_at', { ascending: false })
+          .limit(limit);
+        if (!retry.error) {
+          data = retry.data;
+          error = null;
+        }
+      }
+    }
+
+    if (error) {
+      handleSupabaseQueryError('getNoticiasByRegion', error);
+      return [];
+    }
+
+    isTableMissing = false;
+    return (data as unknown as NoticiaListItem[]) || [];
+  } catch (err) {
+    handleSupabaseQueryError('getNoticiasByRegion', err);
+    return [];
+  }
+}
+
+/**
+ * Busca notícias por cidade (.eq('city_slug', citySlug)) em ordem decrescente de data.
+ */
+export async function getNoticiasByCity(citySlug: string, limit = 18): Promise<NoticiaListItem[]> {
+  const cleanSlug = (citySlug || '').trim().toLowerCase();
+  if (!cleanSlug) return [];
+
+  if (!isConfigured) {
+    return mockNoticiasList
+      .filter((n) => n.publicado && (n.city_slug || '').toLowerCase() === cleanSlug)
+      .slice(0, limit);
+  }
+
+  const primaryClient = getReadClient();
+  try {
+    let { data, error } = await primaryClient
+      .from('noticias')
+      .select(LIST_FIELDS_GEO)
+      .eq('city_slug', cleanSlug)
+      .or('publicado.eq.true,publicado.is.null')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      const fallbackClient = primaryClient === supabaseAdmin ? supabase : (supabaseServiceKey ? supabaseAdmin : null);
+      if (fallbackClient) {
+        const retry = await fallbackClient
+          .from('noticias')
+          .select(LIST_FIELDS_GEO)
+          .eq('city_slug', cleanSlug)
+          .or('publicado.eq.true,publicado.is.null')
+          .order('created_at', { ascending: false })
+          .limit(limit);
+        if (!retry.error) {
+          data = retry.data;
+          error = null;
+        }
+      }
+    }
+
+    if (error) {
+      handleSupabaseQueryError('getNoticiasByCity', error);
+      return [];
+    }
+
+    isTableMissing = false;
+    return (data as unknown as NoticiaListItem[]) || [];
+  } catch (err) {
+    handleSupabaseQueryError('getNoticiasByCity', err);
+    return [];
   }
 }
 
@@ -841,6 +1012,9 @@ export async function createNoticia(
       conteudo: payload.conteudo,
       categoria: catInfo.name,
       category_slug: catInfo.slug,
+      region: payload.region || null,
+      city_name: payload.city_name || null,
+      city_slug: payload.city_slug || null,
       imagem: payload.imagem,
       autor: payload.autor || 'Redação',
       publicado: payload.publicado ?? true,
@@ -859,6 +1033,9 @@ export async function createNoticia(
       conteudo: payload.conteudo,
       categoria: catInfo.name,
       category_slug: catInfo.slug,
+      ...(payload.region ? { region: payload.region } : {}),
+      ...(payload.city_name ? { city_name: payload.city_name } : {}),
+      ...(payload.city_slug ? { city_slug: payload.city_slug } : {}),
       imagem: payload.imagem,
       autor: payload.autor || 'Redação',
       publicado: payload.publicado ?? true,
@@ -872,16 +1049,19 @@ export async function createNoticia(
       .select()
       .single();
 
-    // Se o erro for de coluna inexistente (ex: tabela antiga sem category_slug), tenta sem a coluna
-    if (error && (error.code === '42703' || error.message?.includes('category_slug'))) {
+    // Se o erro for de coluna inexistente (ex: tabela antiga sem category_slug ou colunas geo), tenta sem as colunas opcionais
+    if (error && isMissingColumnError(error)) {
       delete insertPayload.category_slug;
-      const retryWithoutSlug = await primaryClient
+      delete insertPayload.region;
+      delete insertPayload.city_name;
+      delete insertPayload.city_slug;
+      const retryWithoutOptional = await primaryClient
         .from('noticias')
         .insert(insertPayload)
         .select()
         .single();
-      if (!retryWithoutSlug.error) {
-        data = retryWithoutSlug.data;
+      if (!retryWithoutOptional.error) {
+        data = retryWithoutOptional.data;
         error = null;
       }
     }
@@ -967,17 +1147,20 @@ export async function updateNoticia(
       .select()
       .single();
 
-    // Se o erro for de coluna inexistente (banco antigo sem category_slug), tenta sem a coluna
-    if (error && (error.code === '42703' || error.message?.includes('category_slug'))) {
+    // Se o erro for de coluna inexistente (banco antigo sem category_slug ou colunas geo), tenta sem as colunas opcionais
+    if (error && isMissingColumnError(error)) {
       delete updateData.category_slug;
-      const retryWithoutSlug = await primaryClient
+      delete updateData.region;
+      delete updateData.city_name;
+      delete updateData.city_slug;
+      const retryWithoutOptional = await primaryClient
         .from('noticias')
         .update(updateData)
         .eq('id', id)
         .select()
         .single();
-      if (!retryWithoutSlug.error) {
-        data = retryWithoutSlug.data;
+      if (!retryWithoutOptional.error) {
+        data = retryWithoutOptional.data;
         error = null;
       }
     }

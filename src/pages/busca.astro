@@ -1,7 +1,11 @@
 ---
 export const prerender = false;
 
-Astro.response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+// Cache curto (SWR) para Vercel Edge: exibe notícias novas do n8n rapidamente
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=60, stale-while-revalidate=300'
+);
 
 import Layout from '../layouts/Layout.astro';
 import NewsCard from '../components/NewsCard.astro';
@@ -21,7 +25,17 @@ const todasNoticias = await getRecentNoticias(120);
 const resultados = normalizedQuery
   ? todasNoticias.filter((item) => {
       const haystack = normalize(
-        [item.titulo, item.resumo, item.categoria, item.autor].filter(Boolean).join(' ')
+        [
+          item.titulo,
+          item.resumo,
+          item.categoria,
+          item.autor,
+          item.city_name,
+          item.city_slug,
+          item.region,
+        ]
+          .filter(Boolean)
+          .join(' ')
       );
       return haystack.includes(normalizedQuery);
     })
