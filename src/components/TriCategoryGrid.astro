@@ -105,7 +105,7 @@ function smartChapeu(item: { titulo?: string; resumo?: string }, defaultChapeu: 
 function buildColumnItems(
   provided: NoticiaListItem[],
   fallback: typeof FALLBACK_ECONOMIA,
-  defaultChapeus: string[]
+  defaultLabel: string
 ) {
   const items: Array<{
     id: string;
@@ -118,11 +118,12 @@ function buildColumnItems(
   for (let i = 0; i < 3; i++) {
     const raw = provided[i];
     if (raw && raw.titulo && raw.titulo.trim().length > 3) {
+      const cityLabel = raw.city_name ? raw.city_name.trim().toUpperCase() : '';
       items.push({
         id: raw.id || `item-${i}`,
         titulo: raw.titulo.trim(),
         slug: raw.slug || (raw.id ? `noticia-${raw.id}` : fallback[i].slug),
-        chapeu: smartChapeu(raw, defaultChapeus[i] || 'DESTAQUE'),
+        chapeu: smartChapeu(raw, cityLabel || defaultLabel),
         imagem: raw.imagem || fallback[i].imagem,
       });
     } else {
@@ -133,23 +134,9 @@ function buildColumnItems(
   return items;
 }
 
-const economiaItems = buildColumnItems(economiaNoticias, FALLBACK_ECONOMIA, [
-  'MERCADO EM ALTA',
-  'CRÉDITO & INVESTIMENTO',
-  'INDÚSTRIA & NEGÓCIOS',
-]);
-
-const esporteItems = buildColumnItems(esporteNoticias, FALLBACK_ESPORTE, [
-  'SEM ACORDO',
-  'REENCONTRO',
-  'CORRIDA DO AZULÃO',
-]);
-
-const brasilItems = buildColumnItems(brasilNoticias, FALLBACK_BRASIL, [
-  'EM BRASÍLIA',
-  'LEGISLAÇÃO NACIONAL',
-  'ECONOMIA & PRODUÇÃO',
-]);
+const economiaItems = buildColumnItems(economiaNoticias, FALLBACK_ECONOMIA, 'ECONOMIA');
+const esporteItems = buildColumnItems(esporteNoticias, FALLBACK_ESPORTE, 'ESPORTE');
+const brasilItems = buildColumnItems(brasilNoticias, FALLBACK_BRASIL, 'BRASIL');
 
 const columns = [
   {

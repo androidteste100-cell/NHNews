@@ -87,18 +87,6 @@ function getCategoryItems(
     }
   }
 
-  // 3. Complemento com notícias gerais não repetidas para manter a grade sempre em 3 colunas
-  if (selected.length < 3) {
-    for (const item of fallbackList) {
-      const key = item.id || item.slug;
-      if (!usedThematicIds.has(key)) {
-        selected.push(item);
-        usedThematicIds.add(key);
-      }
-      if (selected.length === 3) break;
-    }
-  }
-
   return selected;
 }
 

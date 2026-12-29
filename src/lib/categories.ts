@@ -173,6 +173,13 @@ export function isValidCategorySlug(slug: string): slug is CategorySlug {
  * para um dos slugs oficiais de categoria. Se a categoria for genérica ou vazia,
  * inspeciona palavras-chave do título para categorização precisa.
  */
+function hasKeyword(text: string, keywords: string[]): boolean {
+  return keywords.some((kw) => {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(text);
+  });
+}
+
 export function normalizeCategorySlug(category?: string | null, title?: string | null): CategorySlug {
   const cleanedCat = (category || '')
     .toLowerCase()
@@ -204,23 +211,64 @@ export function normalizeCategorySlug(category?: string | null, title?: string |
     return cleanedCat;
   }
 
-  // 3. Mapeamentos por palavras-chave na categoria informada
-  if (cleanedCat.includes('polic') || cleanedCat.includes('crime') || cleanedCat.includes('seguranc') || cleanedCat.includes('preso') || cleanedCat.includes('golpe')) {
+  // 3. Mapeamentos explícitos na categoria informada (sem o falso positivo "includes('ia')")
+  if (
+    cleanedCat.includes('polic') ||
+    cleanedCat.includes('crime') ||
+    cleanedCat.includes('seguranc') ||
+    cleanedCat.includes('preso') ||
+    cleanedCat.includes('prisao') ||
+    cleanedCat.includes('ocorrenc') ||
+    cleanedCat.includes('violenc') ||
+    cleanedCat.includes('traged') ||
+    cleanedCat.includes('acident') ||
+    cleanedCat.includes('incend') ||
+    cleanedCat.includes('homicid') ||
+    cleanedCat.includes('assassin') ||
+    cleanedCat.includes('desaparec') ||
+    cleanedCat.includes('justic') ||
+    cleanedCat.includes('golpe')
+  ) {
     return 'policia';
   }
-  if (cleanedCat.includes('maceio') || cleanedCat.includes('capital') || cleanedCat.includes('paju') || cleanedCat.includes('ponta-verde') || cleanedCat.includes('cidade')) {
+  if (cleanedCat.includes('maceio') || cleanedCat.includes('capital') || cleanedCat.includes('ponta-verde') || cleanedCat.includes('pajucara')) {
     return 'maceio';
   }
-  if (cleanedCat.includes('interior') || cleanedCat.includes('arapiraca') || cleanedCat.includes('sertao') || cleanedCat.includes('agreste') || cleanedCat.includes('municip')) {
+  if (
+    cleanedCat.includes('interior') ||
+    cleanedCat.includes('arapiraca') ||
+    cleanedCat.includes('sertao') ||
+    cleanedCat.includes('agreste') ||
+    cleanedCat.includes('municip') ||
+    cleanedCat.includes('penedo') ||
+    cleanedCat.includes('marechal') ||
+    cleanedCat.includes('maragogi') ||
+    cleanedCat.includes('santana') ||
+    cleanedCat.includes('delmiro') ||
+    cleanedCat.includes('palmeira') ||
+    cleanedCat.includes('japaratinga')
+  ) {
     return 'interior';
   }
-  if (cleanedCat.includes('politic') || cleanedCat.includes('governo') || cleanedCat.includes('eleic') || cleanedCat.includes('prefeit') || cleanedCat.includes('camara') || cleanedCat.includes('congresso') || cleanedCat.includes('senad')) {
+  if (cleanedCat.includes('politic') || cleanedCat.includes('governo') || cleanedCat.includes('eleic') || cleanedCat.includes('prefeit') || cleanedCat.includes('camara') || cleanedCat.includes('congresso') || cleanedCat.includes('senad') || cleanedCat.includes('assembleia')) {
     return 'politica';
   }
-  if (cleanedCat.includes('econom') || cleanedCat.includes('financ') || cleanedCat.includes('mercado') || cleanedCat.includes('dolar') || cleanedCat.includes('inflac') || cleanedCat.includes('negocio') || cleanedCat.includes('tecnolog') || cleanedCat.includes('cienc') || cleanedCat.includes('ia')) {
+  if (
+    cleanedCat.includes('econom') ||
+    cleanedCat.includes('financ') ||
+    cleanedCat.includes('mercado') ||
+    cleanedCat.includes('dolar') ||
+    cleanedCat.includes('inflac') ||
+    cleanedCat.includes('negocio') ||
+    cleanedCat.includes('emprego') ||
+    cleanedCat.includes('comerci') ||
+    cleanedCat.includes('imposto') ||
+    cleanedCat.includes('investiment') ||
+    cleanedCat.includes('industr')
+  ) {
     return 'economia';
   }
-  if (cleanedCat.includes('esport') || cleanedCat.includes('futebol') || cleanedCat.includes('csa') || cleanedCat.includes('crb') || cleanedCat.includes('copa') || cleanedCat.includes('atlet')) {
+  if (cleanedCat.includes('esport') || cleanedCat.includes('futebol') || cleanedCat.includes('csa') || cleanedCat.includes('crb') || cleanedCat.includes('asa') || cleanedCat.includes('copa') || cleanedCat.includes('atlet')) {
     return 'esporte';
   }
   if (cleanedCat.includes('mundo') || cleanedCat.includes('internacional') || cleanedCat.includes('global') || cleanedCat.includes('exterior') || cleanedCat.includes('eua') || cleanedCat.includes('europa') || cleanedCat.includes('guerra')) {
@@ -229,38 +277,98 @@ export function normalizeCategorySlug(category?: string | null, title?: string |
   if (cleanedCat.includes('brasil') || cleanedCat.includes('nacional') || cleanedCat.includes('federal') || cleanedCat.includes('brasilia')) {
     return 'brasil';
   }
-  if (cleanedCat.includes('cultur') || cleanedCat.includes('lazer') || cleanedCat.includes('variedade') || cleanedCat.includes('arte') || cleanedCat.includes('musica') || cleanedCat.includes('livro') || cleanedCat.includes('teatro') || cleanedCat.includes('cinema') || cleanedCat.includes('gastronom') || cleanedCat.includes('turismo') || cleanedCat.includes('show')) {
+  if (cleanedCat.includes('cultur') || cleanedCat.includes('lazer') || cleanedCat.includes('variedade') || cleanedCat.includes('arte') || cleanedCat.includes('musica') || cleanedCat.includes('livro') || cleanedCat.includes('teatro') || cleanedCat.includes('cinema') || cleanedCat.includes('gastronom') || cleanedCat.includes('turismo') || cleanedCat.includes('show') || cleanedCat.includes('entreteniment') || cleanedCat.includes('tecnolog') || cleanedCat.includes('cienc')) {
     return 'cultura-lazer-variedades';
   }
 
-  // 4. Se a categoria for genérica ("geral", "noticia", vazio) ou não identificada, busca por semântica no título
+  // 4. Classificação pelo título quando a categoria enviada for genérica/vazia (ex.: "Notícias", "Geral", "Cotidiano")
   if (cleanedTitle) {
-    if (cleanedTitle.includes('brasil') || cleanedTitle.includes('nacional') || cleanedTitle.includes('stf') || cleanedTitle.includes('brasilia') || cleanedTitle.includes('ministerio') || cleanedTitle.includes('receita federal')) {
-      return 'brasil';
-    }
-    if (cleanedTitle.includes('rap') || cleanedTitle.includes('rima') || cleanedTitle.includes('musica') || cleanedTitle.includes('gastronomia') || cleanedTitle.includes('culinaria') || cleanedTitle.includes('show') || cleanedTitle.includes('teatro') || cleanedTitle.includes('cinema') || cleanedTitle.includes('cultura') || cleanedTitle.includes('lazer') || cleanedTitle.includes('festival') || cleanedTitle.includes('turismo') || cleanedTitle.includes('praia')) {
-      return 'cultura-lazer-variedades';
-    }
-    if (cleanedTitle.includes('cnh') || cleanedTitle.includes('economia') || cleanedTitle.includes('bilho') || cleanedTitle.includes('milho') || cleanedTitle.includes('dolar') || cleanedTitle.includes('inflacao') || cleanedTitle.includes('imposto') || cleanedTitle.includes('trabalho') || cleanedTitle.includes('emprego') || cleanedTitle.includes('renda') || cleanedTitle.includes('negocio') || cleanedTitle.includes('tecnologia')) {
-      return 'economia';
-    }
-    if (cleanedTitle.includes('policia') || cleanedTitle.includes('preso') || cleanedTitle.includes('prisao') || cleanedTitle.includes('apreens') || cleanedTitle.includes('crime') || cleanedTitle.includes('assalto') || cleanedTitle.includes('homicidio') || cleanedTitle.includes('seguranca') || cleanedTitle.includes('droga')) {
+    if (
+      hasKeyword(cleanedTitle, [
+        'policia', 'policial', 'policia civil', 'policia militar', 'preso', 'presa', 'prisao',
+        'apreensao', 'apreendido', 'crime', 'assalto', 'roubo', 'furto', 'homicidio',
+        'assassinato', 'assassino', 'morto', 'morta', 'mortos', 'morte', 'desaparecimento',
+        'desaparecido', 'desaparecida', 'investigacao', 'investiga', 'seguranca publica',
+        'droga', 'drogas', 'trafico', 'colisao', 'acidente', 'incendio', 'pericia',
+        'delegacia', 'bombeiros', 'guarda provisoria', 'tribunal de justica', 'baleado',
+        'facada', 'suspeito', 'foragido', 'mandado', 'vitima', 'feridos',
+      ])
+    ) {
       return 'policia';
     }
-    if (cleanedTitle.includes('prefeito') || cleanedTitle.includes('governador') || cleanedTitle.includes('eleicao') || cleanedTitle.includes('politica') || cleanedTitle.includes('votacao') || cleanedTitle.includes('camara') || cleanedTitle.includes('deputado')) {
-      return 'politica';
-    }
-    if (cleanedTitle.includes('futebol') || cleanedTitle.includes('campeonato') || cleanedTitle.includes('esporte') || cleanedTitle.includes('csa') || cleanedTitle.includes('crb') || cleanedTitle.includes('gol') || cleanedTitle.includes('atleta')) {
+    if (
+      hasKeyword(cleanedTitle, [
+        'futebol', 'campeonato', 'esporte', 'csa', 'crb', 'asa', 'gol', 'gols',
+        'atleta', 'libertadores', 'brasileirao', 'flamengo', 'corinthians', 'palmeiras',
+        'selecao', 'estadio', 'torcedor', 'torcedores', 'copa',
+      ])
+    ) {
       return 'esporte';
     }
-    if (cleanedTitle.includes('arapiraca') || cleanedTitle.includes('interior') || cleanedTitle.includes('sertao') || cleanedTitle.includes('agreste') || cleanedTitle.includes('penedo') || cleanedTitle.includes('palmeira dos indios')) {
+    if (
+      hasKeyword(cleanedTitle, [
+        'economia', 'economico', 'bilhao', 'bilhoes', 'milhao', 'milhoes', 'dolar',
+        'inflacao', 'imposto', 'impostos', 'selic', 'juros', 'salario', 'emprego',
+        'empregos', 'desemprego', 'comercio', 'pix', 'inss', 'fgts', 'superavit',
+        'exportacao', 'exportacoes', 'investimento', 'investimentos', 'industria',
+        'concurso', 'procon', 'consumidor', 'ipva', 'iptu', 'renda',
+      ])
+    ) {
+      return 'economia';
+    }
+    if (
+      hasKeyword(cleanedTitle, [
+        'prefeito', 'prefeitura', 'governador', 'eleicao', 'eleicoes', 'politica',
+        'politico', 'votacao', 'camara', 'deputado', 'senador', 'senado',
+        'assembleia legislativa', 'sanciona', 'projeto de lei', 'diario oficial',
+        'gabinete civil', 'decreto',
+      ])
+    ) {
+      return 'politica';
+    }
+    if (
+      hasKeyword(cleanedTitle, [
+        'arapiraca', 'interior', 'sertao', 'agreste', 'penedo', 'palmeira dos indios',
+        'santana do ipanema', 'delmiro gouveia', 'uniao dos palmares', 'maragogi',
+        'marechal deodoro', 'japaratinga', 'sao miguel dos campos', 'coruripe',
+        'rio largo', 'teotonio vilela', 'al-101', 'al-115', 'al-220',
+      ])
+    ) {
       return 'interior';
     }
-    if (cleanedTitle.includes('maceio') || cleanedTitle.includes('pajucara') || cleanedTitle.includes('ponta verde') || cleanedTitle.includes('jatiuca') || cleanedTitle.includes('orla')) {
+    if (
+      hasKeyword(cleanedTitle, [
+        'maceio', 'pajucara', 'ponta verde', 'jatiuca', 'benedito bentes',
+        'tabuleiro', 'farol', 'jaragua', 'smtt', 'dmtt', 'capital alagoana',
+      ])
+    ) {
       return 'maceio';
     }
-    if (cleanedTitle.includes('eua') || cleanedTitle.includes('europa') || cleanedTitle.includes('russia') || cleanedTitle.includes('ucrania') || cleanedTitle.includes('israel') || cleanedTitle.includes('mundo') || cleanedTitle.includes('internacional')) {
+    if (
+      hasKeyword(cleanedTitle, [
+        'eua', 'estados unidos', 'europa', 'russia', 'ucrania', 'israel', 'gaza',
+        'china', 'argentina', 'onu', 'internacional', 'trump', 'mundo',
+      ])
+    ) {
       return 'mundo';
+    }
+    if (
+      hasKeyword(cleanedTitle, [
+        'brasil', 'stf', 'stj', 'brasilia', 'congresso nacional',
+        'receita federal', 'governo federal', 'lula', 'planalto', 'ibge',
+      ])
+    ) {
+      return 'brasil';
+    }
+    if (
+      hasKeyword(cleanedTitle, [
+        'rap', 'rima', 'musica', 'gastronomia', 'culinaria', 'show', 'shows',
+        'teatro', 'cinema', 'filme', 'serie', 'cultura', 'cultural', 'lazer',
+        'festival', 'turismo', 'carnaval', 'reveillon', 'natal', 'ano novo',
+        'feriado', 'livro', 'exposicao',
+      ])
+    ) {
+      return 'cultura-lazer-variedades';
     }
   }
 
